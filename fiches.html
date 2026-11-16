@@ -1032,7 +1032,7 @@ async function fichesGenerer(idx){
   if(telMovs.length){
     var rows = telMovs.map(function(m){
       var d = mobCache.tel.find(function(x){ return x.id===m.ref; })||{};
-      return '<tr><td>'+(m.designation||((d.marque||'')+(d.modele?' '+d.modele:''))||'—')+'</td><td><code>'+(m.imei||d.imei||'—')+'</code></td><td>'+(m.numero||d.numero||'—')+'</td>'+(R ? '' : '<td>—</td><td>—</td><td>—</td>')+'</tr>';
+      return '<tr><td>'+(m.designation||((d.marque||'')+(d.modele?' '+d.modele:''))||'—')+'</td><td><code>'+(m.imei||d.imei||'—')+'</code></td><td>'+(m.numero||d.numero||'—')+'</td>'+(R ? '' : '<td><code>'+(m.pin||'—')+'</code></td><td><code>'+(m.deverouillage||'—')+'</code></td><td><code>'+(m.puk||'—')+'</code></td>')+'</tr>';
     }).join('');
     telSection = '<div class="section-title">📱 Téléphones '+verbe+'</div><table><thead><tr><th>Marque / Modèle</th><th>IMEI</th><th>N° de ligne</th>'+(R ? '' : '<th>Code PIN</th><th>Code déverrouillage</th><th>Code PUK</th>')+'</tr></thead><tbody>'+rows+'</tbody></table>'+(R ? '' : '<div class="note-blue"><strong>Appareil enrôlé dans Samsung Knox MDM</strong> — Utilisation professionnelle uniquement.</div>');
   }
@@ -1042,7 +1042,7 @@ async function fichesGenerer(idx){
   if(tabMovs.length){
     var rows = tabMovs.map(function(m){
       var d = mobCache.tab.find(function(x){ return x.id===m.ref; })||{};
-      return '<tr><td>'+(m.designation||((d.marque||'')+(d.modele?' '+d.modele:''))||'—')+'</td><td><code>'+(m.imei||d.imei||'—')+'</code></td>'+(R ? '' : '<td>—</td><td>—</td><td>—</td>')+'</tr>';
+      return '<tr><td>'+(m.designation||((d.marque||'')+(d.modele?' '+d.modele:''))||'—')+'</td><td><code>'+(m.imei||d.imei||'—')+'</code></td>'+(R ? '' : '<td><code>'+(m.pin||'—')+'</code></td><td><code>'+(m.deverouillage||'—')+'</code></td><td><code>'+(m.puk||'—')+'</code></td>')+'</tr>';
     }).join('');
     tabSection = '<div class="section-title">📟 Tablettes '+verbeF+'</div><table><thead><tr><th>Marque / Modèle</th><th>IMEI</th>'+(R ? '' : '<th>Code PIN</th><th>Code déverrouillage</th><th>Code PUK</th>')+'</tr></thead><tbody>'+rows+'</tbody></table>'+(R ? '' : '<div class="note-blue"><strong>Appareil enrôlé dans Samsung Knox MDM</strong> — Utilisation professionnelle uniquement.</div>');
   }
@@ -1054,7 +1054,7 @@ async function fichesGenerer(idx){
       var d = mobCache.badge.find(function(x){ return x.id===m.ref; })||{};
       var num = m.numero||d.numero||'—';
       var type = badgeTypeLabels[d.type_badge]||d.type_badge||'—';
-      return '<tr><td><strong>'+num+'</strong></td><td>'+type+'</td><td>'+(d.notes||'—')+'</td>'+(R ? '' : '<td style="font-family:monospace">—</td>')+'</tr>';
+      return '<tr><td><strong>'+num+'</strong></td><td>'+type+'</td><td>'+(d.notes||'—')+'</td>'+(R ? '' : '<td style="font-family:monospace">'+(m.puk_watchdoc||'—')+'</td>')+'</tr>';
     }).join('');
     badgeSection = '<div class="section-title">🪪 Badges '+verbe+'</div><table><thead><tr><th>N° Badge</th><th>Type</th><th>Notes</th>'+(R ? '' : '<th>Code PUK Siege (WatchDoc)</th>')+'</tr></thead><tbody>'+rows+'</tbody></table>';
   }

@@ -1412,7 +1412,7 @@ async function validerDotation(){
       const idx=mobCache.badge.findIndex(x=>x.id===line.deviceId);
       if(idx>=0)mobCache.badge[idx]={...mobCache.badge[idx],...patch};
       const badgeNum=bDev.numero||'';
-      await sbPost('mouvements',{date,type:type==='restitution'?'restitution_badge':'attribution_badge',nom,prenom,matricule,site,motif,designation:badgeNum?`Badge N° ${badgeNum}`:'Badge',numero:badgeNum,ref:line.deviceId,taille:null,qte:null});
+      await sbPost('mouvements',{date,type:type==='restitution'?'restitution_badge':'attribution_badge',nom,prenom,matricule,site,motif,designation:badgeNum?`Badge N° ${badgeNum}`:'Badge',numero:badgeNum,puk_watchdoc:line.puk_watchdoc||'',ref:line.deviceId,taille:null,qte:null});
     }
     for(const line of vaeLines){
       if(!line.veloId)continue;
@@ -1438,7 +1438,7 @@ async function validerDotation(){
       await sbPatch('mob_telephones','id=eq.'+line.deviceId,patch);
       const idx=mobCache.tel.findIndex(x=>x.id===line.deviceId);
       if(idx>=0)mobCache.tel[idx]={...mobCache.tel[idx],...patch};
-      await sbPost('mouvements',{date,type:type==='restitution'?'restitution_tel':'attribution_tel',nom,prenom,matricule,site,motif,designation:`${tDev.marque||''} ${tDev.modele||''}`.trim()||'Téléphone',imei:tDev.imei||'',numero:line.numero||tDev.numero||'',ref:line.deviceId,taille:null,qte:null});
+      await sbPost('mouvements',{date,type:type==='restitution'?'restitution_tel':'attribution_tel',nom,prenom,matricule,site,motif,designation:`${tDev.marque||''} ${tDev.modele||''}`.trim()||'Téléphone',imei:tDev.imei||'',numero:line.numero||tDev.numero||'',pin:line.pin||'',deverouillage:line.deverouillage||'',puk:line.puk||'',ref:line.deviceId,taille:null,qte:null});
     }
     for(const line of tabLines){
       if(!line.deviceId)continue;
@@ -1448,7 +1448,7 @@ async function validerDotation(){
       await sbPatch('mob_tablettes','id=eq.'+line.deviceId,patch);
       const idx=mobCache.tab.findIndex(x=>x.id===line.deviceId);
       if(idx>=0)mobCache.tab[idx]={...mobCache.tab[idx],...patch};
-      await sbPost('mouvements',{date,type:type==='restitution'?'restitution_tab':'attribution_tab',nom,prenom,matricule,site,motif,designation:`${tabDev.marque||''} ${tabDev.modele||''}`.trim()||'Tablette',imei:tabDev.imei||'',ref:line.deviceId,taille:null,qte:null});
+      await sbPost('mouvements',{date,type:type==='restitution'?'restitution_tab':'attribution_tab',nom,prenom,matricule,site,motif,designation:`${tabDev.marque||''} ${tabDev.modele||''}`.trim()||'Tablette',imei:tabDev.imei||'',pin:line.pin||'',deverouillage:line.deverouillage||'',puk:line.puk||'',ref:line.deviceId,taille:null,qte:null});
     }
     const isPackEmbauche1=epiLines.some(l=>l.ref==='0TOPK677');
     if(type==='dotation'&&isPackEmbauche1&&nom){addCollab(nom,prenom,matricule,site,date);}

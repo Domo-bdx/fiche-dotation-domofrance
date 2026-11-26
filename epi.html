@@ -2619,6 +2619,31 @@ async function marquerAttenteEnvoyee(id){
   }catch(e){ alert('Erreur : '+e.message); }
 }
 
+async function annulerAttente(id, btnEl){
+  const a = attentesCache.find(x=>x.id===id);
+  const qui = a ? ((a.prenom||'')+' '+(a.nom||'')).trim() : 'ce collaborateur';
+  if(!confirm('Annuler cet article en attente pour '+qui+' ?\n\n(démission / départ du collaborateur — aucun mouvement de stock, l\'article sort simplement de la liste)')) return;
+  if(btnEl){ if(btnEl.dataset.processing==='1')return; btnEl.dataset.processing='1'; btnEl.disabled=true; }
+  try{
+    const all = await ghRead('data/attentes.json') || [];
+    const idx = all.findIndex(x=>x.id===id);
+    if(idx<0){ alert('Attente introuvable.'); return; }
+    if(all[idx].statut!=='en_attente'){ alert('Cette attente a déjà été traitée.'); return; }
+    all[idx].statut = 'annule';
+    all[idx].date_annulation = new Date().toISOString().slice(0,10);
+    all[idx].motif_annulation = 'Départ / démission du collaborateur';
+    await ghWrite('data/attentes.json', all);
+    attentesCache = attentesCache.filter(x=>x.id!==id);
+    renderAttentesAlertes();
+    if(typeof updateAlerteBadge==='function') updateAlerteBadge();
+  }catch(e){
+    console.error('annulerAttente:', e);
+    alert('Erreur : '+e.message);
+  }finally{
+    if(btnEl){btnEl.dataset.processing='0';btnEl.disabled=false;}
+  }
+}
+
 // Retourne les attentes dont le stock est désormais suffisant
 function getAttentesDisponibles(){
   return attentesCache.filter(a=>{
@@ -2665,7 +2690,7 @@ function renderAttentesAlertes(){
           : `<div style="font-size:11px;color:#c05621;margin-top:4px">Stock actuel : ${s.qte} / ${a.qte} nécessaire${s.qte>0?' — stock partiel':' — rupture'}</div>`
         }
       </div>
-      ${stockOk?`<button class="btn success small" style="flex-shrink:0" onclick="marquerAttenteEnvoyee('${a.id}')">✓ Envoyé</button>`:''}
+      <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">${stockOk?`<button class="btn success small" onclick="marquerAttenteEnvoyee(\'${a.id}\')">✓ Envoyé</button>`:''}<button class="btn small" style="background:#fff;color:#c53030;border:1px solid #c53030" title="Collaborateur parti ou démissionnaire" onclick="annulerAttente(\'${a.id}\',this)">✕ Annulé</button></div>
     </div>`;
   }).join('');
 }

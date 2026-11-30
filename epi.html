@@ -351,8 +351,8 @@ tr:hover td{background:#f8f9fb}
   <div class="card">
     <h3>Informations collaborateur</h3>
     <div class="form-row-3">
-      <div><label>Nom</label><input type="text" id="d-nom" placeholder="NOM"></div>
-      <div><label>Prénom</label><input type="text" id="d-prenom" placeholder="Prénom"></div>
+      <div><label>Nom</label><input type="text" id="d-nom" placeholder="NOM" onchange="remplirContratDepuisCollab()"></div>
+      <div><label>Prénom</label><input type="text" id="d-prenom" placeholder="Prénom" onchange="remplirContratDepuisCollab()"></div>
       <div><label>Identifiant</label><input type="text" id="d-matricule" placeholder="ex: jdupont"></div>
     </div>
     <div class="form-row">
@@ -373,6 +373,19 @@ tr:hover td{background:#f8f9fb}
         </select>
       </div>
       <div><label>Motif</label><input type="text" id="d-motif" placeholder="Embauche, renouvellement…"></div>
+    </div>
+    <div class="form-row">
+      <div><label>Type de contrat</label>
+        <select id="d-contrat" onchange="majContratUI()">
+          <option value="">— Non renseigné —</option>
+          <option value="CDI">CDI</option>
+          <option value="CDD">CDD</option>
+          <option value="Alternance">Alternance</option>
+          <option value="Stage">Stage</option>
+          <option value="Intérim">Intérim</option>
+        </select>
+      </div>
+      <div id="d-fincontrat-wrap" style="display:none"><label>Date de fin de contrat</label><input type="date" id="d-fincontrat"></div>
     </div>
   </div>
   <div class="card" style="background:linear-gradient(135deg,#f0f4ff 0%,#fff 100%);border-color:#c5d5f0">
@@ -1152,7 +1165,47 @@ function addCollab(nom,prenom,matricule,site,dateEmbauche){
   }
   const entry={id:Date.now().toString(36)+Math.random().toString(36).slice(2),nom,prenom,matricule,site,date_embauche:dateEmbauche,complement_envoye:false,date_complement:null};
   collabsCache.unshift(entry);
-  saveCollabs();
+  return saveCollabs();
+}
+
+// ─── TYPE DE CONTRAT / FIN DE CONTRAT ─────────────────────────────────────────
+const CONTRATS_DETERMINES=['CDD','Alternance','Stage','Intérim'];
+function majContratUI(){
+  const tc=document.getElementById('d-contrat').value;
+  const wrap=document.getElementById('d-fincontrat-wrap');
+  if(wrap)wrap.style.display=CONTRATS_DETERMINES.includes(tc)?'':'none';
+  if(!CONTRATS_DETERMINES.includes(tc)){const f=document.getElementById('d-fincontrat');if(f)f.value='';}
+}
+function _normNom(s){return (s||'').trim().toLowerCase();}
+// Pré-remplit le contrat si le collaborateur est déjà connu (ex. nouvelle dotation après prolongation)
+function remplirContratDepuisCollab(){
+  const nom=document.getElementById('d-nom').value,prenom=document.getElementById('d-prenom').value;
+  if(!_normNom(nom)||!_normNom(prenom))return;
+  const co=collabsCache.find(c=>_normNom(c.nom)===_normNom(nom)&&_normNom(c.prenom)===_normNom(prenom));
+  if(co&&co.type_contrat&&!document.getElementById('d-contrat').value){
+    document.getElementById('d-contrat').value=co.type_contrat;majContratUI();
+    if(co.date_fin_contrat)document.getElementById('d-fincontrat').value=co.date_fin_contrat;
+  }
+}
+function contratManquant(){
+  const tc=document.getElementById('d-contrat').value;
+  return tc==='CDD'&&!document.getElementById('d-fincontrat').value;
+}
+async function saveContratCollab(nom,prenom,matricule,site){
+  const tc=document.getElementById('d-contrat').value;
+  if(!tc||!nom)return;
+  const fin=CONTRATS_DETERMINES.includes(tc)?(document.getElementById('d-fincontrat').value||''):'';
+  let co=collabsCache.find(c=>_normNom(c.nom)===_normNom(nom)&&_normNom(c.prenom)===_normNom(prenom));
+  if(!co){
+    co={id:Date.now().toString(36)+Math.random().toString(36).slice(2),nom,prenom,matricule,site,date_embauche:null,complement_envoye:false,date_complement:null};
+    collabsCache.unshift(co);
+  }else{
+    if(matricule&&!co.matricule)co.matricule=matricule;
+    if(site)co.site=site;
+  }
+  if(co.type_contrat!==tc||(co.date_fin_contrat||'')!==fin)co.fin_contrat_traitee=false;
+  co.type_contrat=tc;co.date_fin_contrat=fin||null;
+  await saveCollabs();
 }
 
 async function marquerComplementEnvoye(id){
@@ -1339,6 +1392,7 @@ function resetDotation(){
   document.getElementById('d-site').value='';
   document.getElementById('d-date').value=new Date().toISOString().slice(0,10);
   document.getElementById('d-type').value='dotation';
+  document.getElementById('d-contrat').value='';document.getElementById('d-fincontrat').value='';majContratUI();
   epiLines=[];renderEpiLines();telLines=[];renderTelLines();tabLines=[];renderTabLines();badgeLines=[];renderBadgeLines();vaeLines=[];renderVaeLines();
   document.getElementById('dotation-msg').innerHTML='';
   document.getElementById('bon-container').style.display='none';
@@ -1364,6 +1418,7 @@ async function validerDotation(){
   }
   if(aEpi&&epiLines.find(l=>!l.ref||!l.taille)){showMsg('dotation-msg','Tous les EPI doivent avoir un article et une taille.','err');return}
   const type=document.getElementById('d-type').value;
+  if(type!=='restitution'&&contratManquant()){showMsg('dotation-msg','Contrat CDD : indiquez la date de fin de contrat.','err');return}
   if(aTel&&type!=='restitution'&&telLines.some(l=>l.deviceId&&!(l.numero||'').trim())){showMsg('dotation-msg','Le numéro de ligne est obligatoire pour chaque téléphone attribué.','err');return}
   const date=document.getElementById('d-date').value||new Date().toISOString().slice(0,10);
   const matricule=document.getElementById('d-matricule').value.trim();
@@ -1451,7 +1506,8 @@ async function validerDotation(){
       await sbPost('mouvements',{date,type:type==='restitution'?'restitution_tab':'attribution_tab',nom,prenom,matricule,site,motif,designation:`${tabDev.marque||''} ${tabDev.modele||''}`.trim()||'Tablette',imei:tabDev.imei||'',pin:line.pin||'',deverouillage:line.deverouillage||'',puk:line.puk||'',ref:line.deviceId,taille:null,qte:null});
     }
     const isPackEmbauche1=epiLines.some(l=>l.ref==='0TOPK677');
-    if(type==='dotation'&&isPackEmbauche1&&nom){addCollab(nom,prenom,matricule,site,date);}
+    if(type==='dotation'&&isPackEmbauche1&&nom){await addCollab(nom,prenom,matricule,site,date);}
+    if(type!=='restitution')await saveContratCollab(nom,prenom,matricule,site);
     updateAlerteBadge();
     // Si cette dotation vient du pré-remplissage "Pack Complément" (fin de période d'essai), marquer comme envoyé
     if(window._prefillCollabId){
@@ -1503,7 +1559,8 @@ async function _confirmerDotationPartielle(){
     for(const line of tabLines){if(!line.deviceId)continue;const patch={statut:newTelStatut,collaborateur:collab,site,date_attribution:date};await sbPatch('mob_tablettes','id=eq.'+line.deviceId,patch);const idx=mobCache.tab.findIndex(x=>x.id===line.deviceId);if(idx>=0)mobCache.tab[idx]={...mobCache.tab[idx],...patch};}
     for(const line of vaeLines){if(!line.veloId)continue;const patch={statut:newTelStatut,collaborateur:collab,site,date_attribution:date};const arrV=vaeStockCache.slice();const iV=arrV.findIndex(x=>x.id===line.veloId);if(iV>=0)arrV[iV]={...arrV[iV],...patch};await writeData('mob_velos',arrV);const idx=vaeStockCache.findIndex(x=>x.id===line.veloId);if(idx>=0)vaeStockCache[idx]={...vaeStockCache[idx],...patch};}
     const isPackEmbauche2=epiLines.some(l=>l.ref==='0TOPK677');
-    if(type==='dotation'&&isPackEmbauche2&&nom)addCollab(nom,prenom,matricule,site,date);
+    if(type==='dotation'&&isPackEmbauche2&&nom)await addCollab(nom,prenom,matricule,site,date);
+    if(type!=='restitution')await saveContratCollab(nom,prenom,matricule,site);
     updateAlerteBadge();
     const msg=dispos.length>0
       ?`✓ ${dispos.length} article(s) attribué(s) — ${manquants.length} article(s) mis en attente (alerte quand stock reconstitué).`
@@ -2916,6 +2973,7 @@ function appliquerPrefillDotation(){
   setVal('d-prenom', p.prenom);
   setVal('d-matricule', p.matricule);
   setVal('d-motif', p.motif);
+  if(p.type){setVal('d-type',p.type);if(typeof renderTelLines==='function'){renderTelLines();renderTabLines();renderBadgeLines();}}
   const siteSel=document.getElementById('d-site');
   if(siteSel && p.site) siteSel.value=p.site;
 
@@ -2923,7 +2981,10 @@ function appliquerPrefillDotation(){
 
   if(p.collabId) window._prefillCollabId = p.collabId;
 
-  showMsg('dotation-msg', `✓ Formulaire pré-rempli pour ${p.prenom} ${p.nom} — Pack Complément. Choisissez les tailles puis validez.`, 'ok');
+  remplirContratDepuisCollab();
+  showMsg('dotation-msg', p.type==='restitution'
+    ? `✓ Restitution pré-remplie pour ${p.prenom} ${p.nom} — sélectionnez le matériel rendu puis validez.`
+    : `✓ Formulaire pré-rempli pour ${p.prenom} ${p.nom} — Pack Complément. Choisissez les tailles puis validez.`, 'ok');
 }
 
 

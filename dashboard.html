@@ -341,6 +341,12 @@ tr:hover td{background:#f8f9fb}
     <div id="pe-alertes-list"><div class="empty">Aucune alerte période d'essai</div></div>
   </div>
 
+  <div class="card" id="card-fin-contrat">
+    <h3>📅 Fins de contrat — matériel à récupérer</h3>
+    <div style="font-size:11px;color:#555;margin-bottom:10px">Collaborateurs en CDD, alternance, stage ou intérim, alertés 30 jours avant la fin de contrat. En cas de prolongation, modifiez la date.</div>
+    <div id="fin-contrat-list"><div class="empty">✓ Aucune fin de contrat à traiter</div></div>
+  </div>
+
   <div class="card">
     <h3>🦺 EPI — articles en alerte stock bas</h3>
     <div id="alertes-list"></div>
@@ -571,7 +577,7 @@ Pôle Facilities — Domofrance</textarea>
 <script>
 // ─── ÉTAT LOCAL ───────────────────────────────────────────────────────────────
 let _dbCharts = {};
-let mobCache = {tel:[], tab:[], badge:[]};
+let mobCache = {tel:[], tab:[], badge:[], vae:[]};
 
 // ─── CATALOGUE EPI ────────────────────────────────────────────────────────────
 const CATALOGUE=[
@@ -764,6 +770,109 @@ function renderPEAlertes(){
   }).join('');
 }
 
+
+// ─── FINS DE CONTRAT (CDD, alternance, stage, intérim) ───────────────────────
+const FIN_CONTRAT_PREAVIS_JOURS = 30;
+const CONTRATS_DETERMINES = ['CDD','Alternance','Stage','Intérim'];
+
+function _normTok(s){
+  return (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean).sort().join(' ');
+}
+function _joursAvantFin(co){
+  const today=new Date();today.setHours(0,0,0,0);
+  return Math.round((new Date(co.date_fin_contrat+'T00:00:00')-today)/86400000);
+}
+function getFinContratSuivis(){
+  return collabsCache.filter(co=>co.date_fin_contrat && !co.fin_contrat_traitee && CONTRATS_DETERMINES.includes(co.type_contrat));
+}
+function getFinContratAlertes(){
+  return getFinContratSuivis().filter(co=>_joursAvantFin(co)<=FIN_CONTRAT_PREAVIS_JOURS);
+}
+// Matériel actuellement attribué au collaborateur (mobiles, tablettes, badges, VAE)
+function materielDe(co){
+  const key=_normTok((co.prenom||'')+' '+(co.nom||''));
+  const mine=x=>x.statut==='attribue' && _normTok(x.collaborateur)===key;
+  const out=[];
+  (mobCache.tel||[]).filter(mine).forEach(x=>out.push('📱 '+((x.marque||'')+' '+(x.modele||'')).trim()+(x.imei?' — IMEI '+x.imei:'')));
+  (mobCache.tab||[]).filter(mine).forEach(x=>out.push('📟 '+((x.marque||'')+' '+(x.modele||'')).trim()+(x.imei?' — IMEI '+x.imei:'')));
+  (mobCache.badge||[]).filter(mine).forEach(x=>out.push('🪪 Badge '+(x.numero||'')));
+  (mobCache.vae||[]).filter(mine).forEach(x=>out.push('🚲 VAE '+(x.numero_serie||x.numero||'')));
+  return out;
+}
+async function _majCollab(id, fn){
+  const arr = await readData('collaborateurs') || [];
+  const i = arr.findIndex(c=>c.id===id);
+  if(i<0) throw new Error('Collaborateur introuvable.');
+  fn(arr[i]);
+  await writeData('collaborateurs', arr);
+  collabsCache = arr;
+}
+async function prolongerContrat(id, btnEl){
+  const v = (document.getElementById('fc-date-'+id)||{}).value;
+  if(!v){ alert('Indiquez la nouvelle date de fin de contrat.'); return; }
+  if(btnEl){ btnEl.disabled=true; }
+  try{
+    await _majCollab(id, c=>{ c.date_fin_contrat=v; c.fin_contrat_traitee=false; });
+    renderFinContratAlertes(); updateAlerteBadge();
+  }catch(e){ alert('Erreur : '+e.message); }
+  finally{ if(btnEl) btnEl.disabled=false; }
+}
+async function contratPasseCDI(id){
+  if(!confirm('Passer ce collaborateur en CDI ? L\'alerte de fin de contrat sera supprimée.')) return;
+  try{
+    await _majCollab(id, c=>{ c.type_contrat='CDI'; c.date_fin_contrat=null; c.fin_contrat_traitee=false; });
+    renderFinContratAlertes(); updateAlerteBadge();
+  }catch(e){ alert('Erreur : '+e.message); }
+}
+async function finContratTraitee(id){
+  if(!confirm('Confirmer que le contrat est terminé et le matériel restitué ? L\'alerte sera retirée.')) return;
+  try{
+    await _majCollab(id, c=>{ c.fin_contrat_traitee=true; c.date_fin_traitee=new Date().toISOString().slice(0,10); });
+    renderFinContratAlertes(); updateAlerteBadge();
+  }catch(e){ alert('Erreur : '+e.message); }
+}
+function ouvrirRestitutionFinContrat(id){
+  const co = collabsCache.find(c=>c.id===id);
+  if(!co){ alert('Collaborateur introuvable.'); return; }
+  localStorage.setItem('gestock_dotation_prefill', JSON.stringify({
+    nom:co.nom, prenom:co.prenom, matricule:co.matricule||'', site:co.site||'',
+    motif:'Fin de contrat ('+(co.type_contrat||'')+')', type:'restitution'
+  }));
+  window.location.href='epi.html';
+}
+function renderFinContratAlertes(){
+  const el=document.getElementById('fin-contrat-list'); if(!el) return;
+  const suivis=getFinContratSuivis();
+  const alertes=getFinContratAlertes().sort((a,b)=>a.date_fin_contrat.localeCompare(b.date_fin_contrat));
+  const card=document.getElementById('card-fin-contrat');
+  if(card) card.style.borderColor = alertes.length?'#c05621':'';
+  const reste=suivis.length-alertes.length;
+  const pied = reste>0 ? `<div style="font-size:11px;color:#777;margin-top:6px">${reste} autre${reste>1?'s':''} contrat${reste>1?'s':''} à durée déterminée suivi${reste>1?'s':''}, alerte à J-${FIN_CONTRAT_PREAVIS_JOURS}.</div>` : '';
+  if(!alertes.length){ el.innerHTML='<div class="empty">✓ Aucune fin de contrat à traiter</div>'+pied; return; }
+  el.innerHTML = alertes.map(co=>{
+    const j=_joursAvantFin(co);
+    const fin=new Date(co.date_fin_contrat+'T12:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});
+    const depasse=j<0, urgent=j<=7;
+    const etat = depasse ? `🔴 Contrat terminé depuis ${-j} jour${-j>1?'s':''}` : j===0 ? '🔴 Le contrat se termine aujourd\'hui' : `${urgent?'🟠':'⏳'} Fin dans ${j} jour${j>1?'s':''}`;
+    const mat=materielDe(co);
+    return `<div style="padding:10px 14px;background:${depasse?'#fff5f5':'#fffaf0'};border:1px solid ${depasse?'#c53030':'#f6ad55'};border-radius:6px;margin-bottom:8px">
+      <div style="display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap">
+        <div style="flex:1;min-width:220px">
+          <div style="font-weight:600;font-size:12px">${co.prenom||''} ${co.nom||''} ${co.matricule?'('+co.matricule+')':''} <span class="badge yellow" style="margin-left:4px">${co.type_contrat}</span></div>
+          <div style="font-size:11px;color:#555;margin-top:2px">Site : ${co.site||'—'} · Fin de contrat : <strong>${fin}</strong></div>
+          <div style="font-size:11px;font-weight:600;color:${depasse?'#c53030':'#c05621'};margin-top:4px">${etat}</div>
+          <div style="font-size:11px;color:#444;margin-top:6px"><strong>Matériel à récupérer :</strong>${mat.length?'<ul style="margin:3px 0 0 16px">'+mat.map(m=>'<li>'+m+'</li>').join('')+'</ul>':' aucun téléphone, tablette, badge ou VAE attribué.'}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;min-width:200px">
+          <div style="display:flex;gap:4px"><input type="date" id="fc-date-${co.id}" value="${co.date_fin_contrat}" style="flex:1;font-size:11px;padding:4px"><button class="btn small" onclick="prolongerContrat('${co.id}',this)" title="Contrat prolongé : enregistrer la nouvelle date">📅 Prolongé</button></div>
+          <button class="btn primary small" onclick="ouvrirRestitutionFinContrat('${co.id}')">↩️ Ouvrir la restitution</button>
+          <button class="btn success small" onclick="finContratTraitee('${co.id}')">✓ Matériel restitué</button>
+          <button class="btn small" style="background:#fff;color:#1a3a5c;border:1px solid #1a3a5c" onclick="contratPasseCDI('${co.id}')">Passé en CDI</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('') + pied;
+}
 
 let attentesCache = [];
 
@@ -1069,10 +1178,11 @@ function renderAlertes(){
   renderPapeterieAlertes();
   renderAttentesAlertes();
   renderPEAlertes();
+  renderFinContratAlertes();
 }
 
 function updateAlerteBadge(){
-  const n=getAlertes().length+getPEAlertes().length+getPapeterieAlertes().length+getAttentesDisponibles().length;
+  const n=getAlertes().length+getPEAlertes().length+getPapeterieAlertes().length+getAttentesDisponibles().length+getFinContratAlertes().length;
   const btn=document.getElementById('btn-alertes');
   if(n>0){btn.setAttribute('data-count',n);btn.classList.add('alert-badge')}
   else{btn.removeAttribute('data-count');btn.classList.remove('alert-badge')}
@@ -1465,11 +1575,11 @@ async function initDashboard(){
     await loadAllMouvements();
     await loadCollabs();
     await loadAttentes();
-    const [tels,tabs,badges,stockObj] = await Promise.all([
+    const [tels,tabs,badges,stockObj,velos] = await Promise.all([
       readData('mob_telephones'), readData('mob_tablettes'), readData('mob_badges'),
-      readObj('stock')
+      readObj('stock'), readData('mob_velos').catch(()=>[])
     ]);
-    mobCache = {tel:tels||[], tab:tabs||[], badge:badges||[]};
+    mobCache = {tel:tels||[], tab:tabs||[], badge:badges||[], vae:velos||[]};
     Object.entries(stockObj||{}).forEach(([k,v])=>{
       stockCache[k] = {...v, id:k};
     });

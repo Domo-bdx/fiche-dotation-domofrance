@@ -343,7 +343,7 @@ tr:hover td{background:#f8f9fb}
 
   <div class="card" id="card-fin-contrat">
     <h3>📅 Fins de contrat — matériel à récupérer</h3>
-    <div style="font-size:11px;color:#555;margin-bottom:10px">Collaborateurs en CDD, alternance, stage ou intérim, alertés 30 jours avant la fin de contrat. En cas de prolongation, modifiez la date.</div>
+    <div style="font-size:11px;color:#555;margin-bottom:10px">Collaborateurs en CDD, alternance, stage ou intérim, alertés le jour de la fin de contrat. En cas de prolongation, modifiez la date.</div>
     <div id="fin-contrat-list"><div class="empty">✓ Aucune fin de contrat à traiter</div></div>
   </div>
 
@@ -772,7 +772,7 @@ function renderPEAlertes(){
 
 
 // ─── FINS DE CONTRAT (CDD, alternance, stage, intérim) ───────────────────────
-const FIN_CONTRAT_PREAVIS_JOURS = 30;
+const FIN_CONTRAT_PREAVIS_JOURS = 0; // alerte le jour de la fin de contrat
 const CONTRATS_DETERMINES = ['CDD','Alternance','Stage','Intérim'];
 
 function _normTok(s){
@@ -847,7 +847,7 @@ function renderFinContratAlertes(){
   const card=document.getElementById('card-fin-contrat');
   if(card) card.style.borderColor = alertes.length?'#c05621':'';
   const reste=suivis.length-alertes.length;
-  const pied = reste>0 ? `<div style="font-size:11px;color:#777;margin-top:6px">${reste} autre${reste>1?'s':''} contrat${reste>1?'s':''} à durée déterminée suivi${reste>1?'s':''}, alerte à J-${FIN_CONTRAT_PREAVIS_JOURS}.</div>` : '';
+  const pied = reste>0 ? `<div style="font-size:11px;color:#777;margin-top:6px">${reste} autre${reste>1?'s':''} contrat${reste>1?'s':''} à durée déterminée suivi${reste>1?'s':''}, alerte le jour de la fin de contrat.</div>` : '';
   if(!alertes.length){ el.innerHTML='<div class="empty">✓ Aucune fin de contrat à traiter</div>'+pied; return; }
   el.innerHTML = alertes.map(co=>{
     const j=_joursAvantFin(co);

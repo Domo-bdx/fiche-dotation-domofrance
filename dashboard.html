@@ -831,34 +831,26 @@ async function finContratTraitee(id){
     renderFinContratAlertes(); updateAlerteBadge();
   }catch(e){ alert('Erreur : '+e.message); }
 }
-async function mailRestitutionResponsable(id){
+async function mailRestitutionResponsable(id, btnEl){
   const co = collabsCache.find(c=>c.id===id);
   if(!co){ alert('Collaborateur introuvable.'); return; }
   const mat = materielDe(co);
   if(!mat.length){ alert('Aucun matériel (téléphone, tablette, badge, VAE) n\'est attribué à '+co.prenom+' '+co.nom+' : rien à demander.'); return; }
-  let dest = (co.email_responsable||'').trim();
-  if(!dest){
-    const saisie = prompt('Adresse mail du responsable de '+co.prenom+' '+co.nom+' :', '');
-    if(saisie===null) return;
-    dest = saisie.trim();
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(dest)){ alert('Adresse mail invalide.'); return; }
-    try{ await _majCollab(id, c=>{ c.email_responsable=dest; }); }catch(e){ console.error(e); }
-  }
   const cfg = loadConfig();
   const fin = new Date(co.date_fin_contrat+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
   const passe = _joursAvantFin(co) < 0;
-  const sujet = 'Restitution du matériel — '+co.prenom+' '+co.nom+' (fin de contrat le '+fin+')';
   const corps = 'Bonjour,\n\n'
     + 'Le contrat ('+co.type_contrat+') de '+co.prenom+' '+co.nom+(co.site?' ('+co.site+')':'')+(passe?' s\'est terminé le ':' prend fin le ')+fin+'.\n\n'
     + 'Merci de bien vouloir lui demander de restituer, '+(passe?'dans les meilleurs délais':'au plus tard à cette date')+', le matériel suivant attribué par le Pôle Facilities :\n\n'
     + mat.map(m=>'  - '+m.replace(/^\S+\s/,'')).join('\n')
     + '\n\nMerci de nous le remettre avec les accessoires (chargeur, coque…) afin que nous établissions le bon de restitution.\n\n'
     + (cfg.signature||'Cordialement,\nPôle Facilities — Domofrance');
-  navigator.clipboard.writeText(corps).catch(()=>{});
-  const cc=[cfg.cc,cfg.rg].filter(Boolean);
-  const a=document.createElement('a');
-  a.href='mailto:'+encodeURIComponent(dest)+'?'+(cc.length?'cc='+encodeURIComponent(cc.join(';'))+'&':'')+'subject='+encodeURIComponent(sujet)+'&body='+encodeURIComponent(corps);
-  a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>document.body.removeChild(a),500);
+  try{
+    await navigator.clipboard.writeText(corps);
+    if(btnEl){ const t=btnEl.textContent; btnEl.textContent='✓ Copié — collez dans le mail'; setTimeout(()=>{btnEl.textContent=t;},3000); }
+  }catch(e){
+    prompt('Copiez le texte du mail (Ctrl+C) :', corps);
+  }
 }
 function ouvrirRestitutionFinContrat(id){
   const co = collabsCache.find(c=>c.id===id);
@@ -894,7 +886,7 @@ function renderFinContratAlertes(){
         </div>
         <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;min-width:200px">
           <div style="display:flex;gap:4px"><input type="date" id="fc-date-${co.id}" value="${co.date_fin_contrat}" style="flex:1;font-size:11px;padding:4px"><button class="btn small" onclick="prolongerContrat('${co.id}',this)" title="Contrat prolongé : enregistrer la nouvelle date">📅 Prolongé</button></div>
-          <button class="btn primary small" onclick="mailRestitutionResponsable('${co.id}')" title="${co.email_responsable?'Écrire à '+co.email_responsable:'Adresse du responsable à renseigner'}">✉️ Mail au responsable</button>
+          <button class="btn primary small" onclick="mailRestitutionResponsable('${co.id}',this)" title="Copie le texte du mail (liste du matériel) à coller dans votre message">✉️ Copier le mail au responsable</button>
           <button class="btn primary small" onclick="ouvrirRestitutionFinContrat('${co.id}')">↩️ Ouvrir la restitution</button>
           <button class="btn success small" onclick="finContratTraitee('${co.id}')">✓ Matériel restitué</button>
           <button class="btn small" style="background:#fff;color:#1a3a5c;border:1px solid #1a3a5c" onclick="contratPasseCDI('${co.id}')">Passé en CDI</button>

@@ -387,6 +387,10 @@ tr:hover td{background:#f8f9fb}
       </div>
       <div id="d-fincontrat-wrap" style="display:none"><label>Date de fin de contrat</label><input type="date" id="d-fincontrat"></div>
     </div>
+    <div class="form-row">
+      <div><label>Mail du responsable <span style="font-weight:400;color:#888">(pour les demandes de restitution)</span></label><input type="email" id="d-resp-email" placeholder="prenom.nom@domofrance.fr"></div>
+      <div></div>
+    </div>
   </div>
   <div class="card" style="background:linear-gradient(135deg,#f0f4ff 0%,#fff 100%);border-color:#c5d5f0">
     <h3 style="color:#1a3a5c">⚡ Packs prédéfinis</h3>
@@ -1182,6 +1186,7 @@ function remplirContratDepuisCollab(){
   const nom=document.getElementById('d-nom').value,prenom=document.getElementById('d-prenom').value;
   if(!_normNom(nom)||!_normNom(prenom))return;
   const co=collabsCache.find(c=>_normNom(c.nom)===_normNom(nom)&&_normNom(c.prenom)===_normNom(prenom));
+  if(co&&co.email_responsable&&!document.getElementById('d-resp-email').value)document.getElementById('d-resp-email').value=co.email_responsable;
   if(co&&co.type_contrat&&!document.getElementById('d-contrat').value){
     document.getElementById('d-contrat').value=co.type_contrat;majContratUI();
     if(co.date_fin_contrat)document.getElementById('d-fincontrat').value=co.date_fin_contrat;
@@ -1193,7 +1198,8 @@ function contratManquant(){
 }
 async function saveContratCollab(nom,prenom,matricule,site){
   const tc=document.getElementById('d-contrat').value;
-  if(!tc||!nom)return;
+  const resp=(document.getElementById('d-resp-email').value||'').trim();
+  if((!tc&&!resp)||!nom)return;
   const fin=CONTRATS_DETERMINES.includes(tc)?(document.getElementById('d-fincontrat').value||''):'';
   let co=collabsCache.find(c=>_normNom(c.nom)===_normNom(nom)&&_normNom(c.prenom)===_normNom(prenom));
   if(!co){
@@ -1203,8 +1209,11 @@ async function saveContratCollab(nom,prenom,matricule,site){
     if(matricule&&!co.matricule)co.matricule=matricule;
     if(site)co.site=site;
   }
-  if(co.type_contrat!==tc||(co.date_fin_contrat||'')!==fin)co.fin_contrat_traitee=false;
-  co.type_contrat=tc;co.date_fin_contrat=fin||null;
+  if(resp)co.email_responsable=resp;
+  if(tc){
+    if(co.type_contrat!==tc||(co.date_fin_contrat||'')!==fin)co.fin_contrat_traitee=false;
+    co.type_contrat=tc;co.date_fin_contrat=fin||null;
+  }
   await saveCollabs();
 }
 
@@ -1392,7 +1401,7 @@ function resetDotation(){
   document.getElementById('d-site').value='';
   document.getElementById('d-date').value=new Date().toISOString().slice(0,10);
   document.getElementById('d-type').value='dotation';
-  document.getElementById('d-contrat').value='';document.getElementById('d-fincontrat').value='';majContratUI();
+  document.getElementById('d-contrat').value='';document.getElementById('d-fincontrat').value='';document.getElementById('d-resp-email').value='';majContratUI();
   epiLines=[];renderEpiLines();telLines=[];renderTelLines();tabLines=[];renderTabLines();badgeLines=[];renderBadgeLines();vaeLines=[];renderVaeLines();
   document.getElementById('dotation-msg').innerHTML='';
   document.getElementById('bon-container').style.display='none';

@@ -842,8 +842,13 @@ async function mailRestitutionResponsable(id, btnEl){
   const corps = 'Bonjour,\n\n'
     + 'Le contrat ('+co.type_contrat+') de '+co.prenom+' '+co.nom+(co.site?' ('+co.site+')':'')+(passe?' s\'est terminé le ':' prend fin le ')+fin+'.\n\n'
     + 'Merci de bien vouloir lui demander de restituer, '+(passe?'dans les meilleurs délais':'au plus tard à cette date')+', le matériel suivant attribué par le Pôle Facilities :\n\n'
-    + mat.map(m=>'  - '+m.replace(/^\S+\s/,'')).join('\n')
-    + '\n\nMerci de nous le remettre avec les accessoires (chargeur, coque…) afin que nous établissions le bon de restitution.\n\n'
+    + mat.map(m=>{
+        const lib=m.replace(/^\S+\s/,'');
+        const appareil=m.startsWith('📱')||m.startsWith('📟');
+        const nature=m.startsWith('📱')?'Téléphone ':m.startsWith('📟')?'Tablette ':'';
+        return '  - '+nature+lib+(appareil?' :\n        • l\'appareil\n        • sa boîte\n        • le câble de charge':'');
+      }).join('\n')
+    + '\n\nMerci de nous remettre l\'ensemble afin que nous établissions le bon de restitution.\n\n'
     + (cfg.signature||'Cordialement,\nPôle Facilities — Domofrance');
   try{
     await navigator.clipboard.writeText(corps);

@@ -1234,6 +1234,7 @@ function renderAlertes(){
 function updateAlerteBadge(){
   const n=getAlertes().length+getPEAlertes().length+getPapeterieAlertes().length+getAttentesDisponibles().length+getFinContratAlertes().length;
   const btn=document.getElementById('btn-alertes');
+  if(!btn)return;
   if(n>0){btn.setAttribute('data-count',n);btn.classList.add('alert-badge')}
   else{btn.removeAttribute('data-count');btn.classList.remove('alert-badge')}
 }

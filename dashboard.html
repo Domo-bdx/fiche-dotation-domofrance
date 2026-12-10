@@ -692,6 +692,28 @@ function ouvrirDotationComplement(id){
   window.location.href = 'epi.html';
 }
 
+async function annulerPE(id, btnEl){
+  if(btnEl){ if(btnEl.dataset.processing==='1')return; btnEl.dataset.processing='1'; btnEl.disabled=true; }
+  try{
+    const idx=collabsCache.findIndex(c=>c.id===id);
+    if(idx<0){ alert('Collaborateur introuvable.'); return; }
+    const co=collabsCache[idx];
+    const motif=prompt('Annuler l\'alerte fin de période d\'essai de '+co.prenom+' '+co.nom+' ?\n\nMotif (facultatif) :','Départ du collaborateur');
+    if(motif===null) return; // fenêtre fermée : rien ne change
+    co.pe_annule=true;
+    co.date_annulation_pe=new Date().toISOString().slice(0,10);
+    co.motif_annulation_pe=(motif||'').trim();
+    await saveCollabs();
+    renderPEAlertes();
+    updateAlerteBadge();
+  }catch(e){
+    console.error('annulerPE:', e);
+    alert('Erreur : '+e.message);
+  }finally{
+    if(btnEl){btnEl.dataset.processing='0';btnEl.disabled=false;}
+  }
+}
+
 async function marquerComplementEnvoye(id, btnEl){
   // Garde-fou anti double-clic / double-traitement
   if(btnEl){ if(btnEl.dataset.processing==='1')return; btnEl.dataset.processing='1'; btnEl.disabled=true; }
@@ -728,7 +750,7 @@ function getAlertes(){
 function getPEAlertes(){
   const today=new Date();today.setHours(0,0,0,0);
   return collabsCache.filter(co=>{
-    if(co.complement_envoye)return false;
+    if(co.complement_envoye||co.pe_annule)return false;
     if(!co.date_embauche)return false;
     const embauche=new Date(co.date_embauche);
     const finPE=new Date(embauche);finPE.setMonth(finPE.getMonth()+3);finPE.setHours(0,0,0,0);
@@ -737,7 +759,7 @@ function getPEAlertes(){
 }
 
 function getToutesPE(){
-  return collabsCache.filter(co=>!co.complement_envoye && co.date_embauche);
+  return collabsCache.filter(co=>!co.complement_envoye && !co.pe_annule && co.date_embauche);
 }
 
 function renderPEAlertes(){
@@ -762,10 +784,11 @@ function renderPEAlertes(){
           : `<div style="font-size:11px;color:#c05621;margin-top:4px">Encore en période d'essai — actif le ${dateStr}</div>`
         }
       </div>
-      ${pret?`<div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0">
-        <button class="btn primary small" onclick="ouvrirDotationComplement('${co.id}')">📋 Ouvrir la dotation</button>
-        <button class="btn success small" onclick="marquerComplementEnvoye('${co.id}',this)">✓ Complément envoyé</button>
-      </div>`:''}
+      <div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0">
+        ${pret?`<button class="btn primary small" onclick="ouvrirDotationComplement('${co.id}')">📋 Ouvrir la dotation</button>
+        <button class="btn success small" onclick="marquerComplementEnvoye('${co.id}',this)">✓ Complément envoyé</button>`:''}
+        <button class="btn small" style="background:#fff;color:#c53030;border:1px solid #c53030" onclick="annulerPE('${co.id}',this)">✕ Annuler</button>
+      </div>
     </div>`;
   }).join('');
 }

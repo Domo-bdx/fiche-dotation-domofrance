@@ -1233,7 +1233,7 @@ function getAlertes(){
 function getPEAlertes(){
   const today=new Date();today.setHours(0,0,0,0);
   return collabsCache.filter(co=>{
-    if(co.complement_envoye)return false;
+    if(co.complement_envoye||co.pe_annule)return false;
     if(!co.date_embauche)return false;
     const embauche=new Date(co.date_embauche);
     const finPE=new Date(embauche);finPE.setMonth(finPE.getMonth()+3);finPE.setHours(0,0,0,0);
@@ -1242,7 +1242,7 @@ function getPEAlertes(){
 }
 
 function getToutesPE(){
-  return collabsCache.filter(co=>!co.complement_envoye && co.date_embauche);
+  return collabsCache.filter(co=>!co.complement_envoye && !co.pe_annule && co.date_embauche);
 }
 
 function renderPEAlertes(){

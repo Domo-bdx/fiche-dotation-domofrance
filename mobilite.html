@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stock Mobilité — GESTOCK</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;font-size:13px;background:#f4f5f7;color:#222}
+.header{background:#1a3a5c;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:12px}
+.header h1{font-size:16px;font-weight:600}
+.sync-indicator{margin-left:auto;font-size:11px;opacity:.8;display:flex;align-items:center;gap:6px}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#4ade80}
+.sync-dot.syncing{background:#fbbf24;animation:pulse 1s infinite}
+.sync-dot.error{background:#f87171}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.nav{background:#fff;border-bottom:2px solid #1a3a5c;display:flex;gap:0;flex-wrap:wrap}
+.nav button{padding:10px 16px;border:none;background:none;cursor:pointer;font-size:12px;font-weight:600;color:#555;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s}
+.nav button.active{color:#1a3a5c;border-bottom-color:#1a3a5c}
+.nav button.alert-badge::after{content:attr(data-count);background:#e53e3e;color:#fff;font-size:9px;padding:1px 5px;border-radius:10px;margin-left:4px;vertical-align:middle}
+.content{padding:16px 20px;max-width:1200px}
+.panel{display:none}.panel.active{display:block}
+.card{background:#fff;border:1px solid #dde;border-radius:6px;padding:14px;margin-bottom:14px}
+.card h3{font-size:12px;font-weight:700;color:#1a3a5c;margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em}
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid #dde;border-radius:6px;padding:10px;text-align:center}
+.stat-n{font-size:24px;font-weight:700;color:#1a3a5c;line-height:1.1}
+.stat-n.warn{color:#c05621}.stat-n.ok{color:#276749}
+.stat-l{font-size:10px;color:#666;margin-top:2px}
+label{font-size:11px;font-weight:600;color:#444;display:block;margin-bottom:3px}
+input,select,textarea{width:100%;padding:7px 9px;border:1px solid #ccc;border-radius:4px;font-size:12px;background:#fff;color:#222}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#1a3a5c}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.btn{padding:7px 14px;border-radius:4px;border:1px solid #ccc;cursor:pointer;font-size:12px;font-weight:600;background:#fff;color:#222;transition:all .12s}
+.btn:hover{background:#f0f0f0}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:#1a3a5c;color:#fff;border-color:#1a3a5c}
+.btn.primary:hover{background:#2a4f7a}
+.btn.success{background:#276749;color:#fff;border-color:#276749}
+.btn.danger{background:#c53030;color:#fff;border-color:#c53030}
+.btn.small{padding:4px 10px;font-size:11px}
+.btn-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{background:#f0f2f5;text-align:left;padding:7px 8px;font-size:10px;font-weight:700;color:#555;white-space:nowrap;border-bottom:1px solid #dde;text-transform:uppercase}
+td{padding:6px 8px;border-bottom:1px solid #eef;vertical-align:middle}
+tr:hover td{background:#f8f9fb}
+.badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600}
+.badge.green{background:#c6f6d5;color:#276749}.badge.red{background:#fed7d7;color:#c53030}
+.badge.yellow{background:#fef3c7;color:#92400e}.badge.blue{background:#dbeafe;color:#1e40af}
+.badge.gray{background:#e2e8f0;color:#4a5568}.badge.purple{background:#e9d8fd;color:#6b21a8}
+.alert-item{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff8f0;border:1px solid #fbd38d;border-radius:5px;margin-bottom:6px}
+.cat-thumb{width:42px;height:42px;object-fit:contain;border:1px solid #eef;border-radius:4px;background:#fff;cursor:zoom-in;display:block}
+.cat-thumb-empty{display:inline-block;width:42px;height:42px;text-align:center;line-height:42px;color:#ccc;font-size:12px}
+.cat-img-overlay{position:fixed;inset:0;background:rgba(20,20,30,.75);display:flex;align-items:center;justify-content:center;z-index:9999;cursor:zoom-out;padding:20px}
+.cat-img-modal{background:#fff;border-radius:8px;padding:16px;max-width:90vw;max-height:90vh;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:default}
+.cat-img-modal img{max-width:min(70vw,500px);max-height:60vh;object-fit:contain}
+.cat-img-caption{font-size:13px;font-weight:600;color:#333;text-align:center}
+.search-bar{margin-bottom:10px}
+.search-bar input{max-width:320px}
+.tbl-wrap{overflow-x:auto}
+.epi-line{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px;padding:8px;background:#f8f9fb;border-radius:5px;border:1px solid #eef}
+.empty{color:#888;font-size:12px;text-align:center;padding:24px}
+.loading{color:#888;font-size:12px;text-align:center;padding:24px;display:flex;align-items:center;justify-content:center;gap:8px}
+.spinner{width:16px;height:16px;border:2px solid #dde;border-top-color:#1a3a5c;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bon-preview{background:#fff;border:1px solid #dde;border-radius:6px;padding:20px;max-width:700px}
+.bon-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid #1a3a5c}
+.bon-title{font-size:16px;font-weight:700;color:#1a3a5c}
+.bon-ref{font-size:10px;color:#888;margin-top:4px}
+.bon-table{width:100%;margin:12px 0;font-size:11px}
+.bon-table th{background:#1a3a5c;color:#fff;padding:6px 8px;text-align:left}
+.bon-table td{padding:6px 8px;border-bottom:1px solid #eef}
+.sig-zone{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px}
+.sig-box{border:1px solid #ccc;border-radius:4px;padding:10px;min-height:80px}
+.sig-box .sig-label{font-size:10px;color:#888;margin-bottom:4px}
+.cat-filter{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.cat-btn{padding:4px 12px;border-radius:20px;border:1px solid #ccc;cursor:pointer;font-size:11px;background:#fff;transition:all .12s}
+.cat-btn.active{background:#1a3a5c;color:#fff;border-color:#1a3a5c}
+.stock-low{background:#fff8f0!important}.stock-zero{background:#fff0f0!important}
+.pe-alert{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#f0fff4;border:1px solid #9ae6b4;border-radius:5px;margin-bottom:8px}
+.pe-alert.urgent{background:#fff5f5;border-color:#fc8181}
+.mail-preview{background:#f8f9fb;border:1px solid #dde;border-radius:5px;padding:12px;font-size:11px;font-family:monospace;white-space:pre-wrap;max-height:280px;overflow-y:auto;color:#333;line-height:1.6}
+.banner-alerte{background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px;font-size:12px}
+.banner-alerte.papeterie{background:#f0f7ff;border-color:#90cdf4}
+.settings-section{border-top:1px solid #eef;margin-top:12px;padding-top:12px}
+.msg{padding:8px 12px;border-radius:4px;font-size:12px;margin-top:6px}
+.msg.ok{background:#c6f6d5;color:#276749}.msg.err{background:#fed7d7;color:#c53030}.msg.info{background:#dbeafe;color:#1e40af}
+@media print{.header,.nav,.no-print{display:none!important}body{background:#fff}}
+/* Overlay bon de dotation */
+#bon-overlay{display:none;position:fixed;inset:0;background:#0005;z-index:9999;overflow-y:auto;padding:24px}
+#bon-overlay.open{display:flex;align-items:flex-start;justify-content:center}
+#bon-overlay-inner{background:#fff;border-radius:8px;box-shadow:0 8px 40px #0004;padding:28px 36px;max-width:860px;width:100%;position:relative}
+.bon-print-actions{display:flex;gap:8px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid #eee}
+/* ── Bon de dotation redesign ── */
+.bon-section-title{font-size:11px;font-weight:700;color:#1a3a5c;text-transform:uppercase;letter-spacing:.05em;margin:14px 0 6px;padding-bottom:4px;border-bottom:2px solid #e8003d}
+.bon-data-table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:6px}
+.bon-data-table th{background:#1a3a5c;color:#fff;padding:6px 10px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.bon-data-table td{padding:6px 10px;border-bottom:1px solid #f0f2f5}
+.bon-data-table tr:last-child td{border-bottom:none}
+.bon-data-table tr:nth-child(even) td{background:#fafbfc}
+.bon-attestation{background:#fff8f0;border-left:3px solid #c05621;border-radius:3px;padding:8px 12px;font-size:10px;color:#444;line-height:1.6;margin-top:6px}
+.bon-note-knox{background:#eef2ff;border-left:3px solid #1a3a5c;border-radius:3px;padding:7px 12px;font-size:10px;color:#444;margin-top:6px}
+.equip-section{background:#f8f9fb;border:1px solid #dde;border-radius:6px;padding:12px;margin-bottom:0}
+.equip-section h4{font-size:11px;font-weight:700;color:#1a3a5c;text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px}
+.tel-line{display:grid;grid-template-columns:1fr 1fr 1.2fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px;padding:8px;background:#fff;border-radius:5px;border:1px solid #eef}
+.tab-line{display:grid;grid-template-columns:1fr 1fr 1.2fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px;padding:8px;background:#fff;border-radius:5px;border:1px solid #eef}
+.rec-line{display:grid;grid-template-columns:2fr 1fr 70px auto;gap:8px;align-items:end;margin-bottom:8px;padding:8px;background:#fff;border-radius:5px;border:1px solid #eef}
+.mob-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:14px}
+/* ── PAPETERIE ── */
+.pap-stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px}
+.pap-stat{background:#fff;border:1px solid #dde;border-radius:6px;padding:12px;text-align:center;transition:border-color .2s}
+.pap-stat.alert-low{border-color:#fbd38d;background:#fffbf0}
+.pap-stat.alert-empty{border-color:#fc8181;background:#fff5f5}
+.pap-stat-n{font-size:28px;font-weight:700;color:#1a3a5c;line-height:1.1}
+.pap-stat-n.warn{color:#c05621}
+.pap-stat-l{font-size:11px;font-weight:600;color:#333;margin-top:4px}
+.pap-stat-sub{font-size:10px;color:#888;margin-top:2px}
+.pap-line{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px;padding:10px;background:#f8f9fb;border-radius:5px;border:1px solid #eef}
+.pap-line.insuffisant{border-color:#fc8181;background:#fff5f5}
+
+/* ─── LOGIN ──────────────────────────────────────────────────────────── */
+#login-overlay{position:fixed;inset:0;background:#1a3a5c;display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column}
+#login-box{background:#fff;border-radius:12px;padding:40px 48px;width:380px;box-shadow:0 8px 40px rgba(0,0,0,.35)}
+#login-box h2{color:#1a3a5c;font-size:22px;font-weight:700;margin-bottom:4px;text-align:center}
+.login-sub{color:#888;font-size:13px;text-align:center;margin-bottom:28px}
+#login-box label{display:block;font-size:12px;color:#555;font-weight:600;margin-bottom:4px;margin-top:14px}
+#login-box input{width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #ddd;border-radius:6px;font-size:14px;outline:none}
+#login-box input:focus{border-color:#1a3a5c}
+#login-btn{width:100%;margin-top:24px;padding:12px;background:#1a3a5c;color:#fff;border:none;border-radius:6px;font-size:15px;font-weight:600;cursor:pointer}
+#login-btn:hover{background:#c0392b}
+#login-error{color:#c0392b;font-size:12px;text-align:center;margin-top:10px;min-height:16px}
+.chgpwd-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:10000}
+.chgpwd-box{background:#fff;border-radius:10px;padding:32px 40px;width:360px;box-shadow:0 4px 30px rgba(0,0,0,.2)}
+.chgpwd-box h3{color:#1a3a5c;font-size:18px;font-weight:700;margin-bottom:8px}
+.chgpwd-box p{color:#666;font-size:13px;margin-bottom:20px}
+.chgpwd-box label{display:block;font-size:12px;color:#555;font-weight:600;margin-bottom:4px;margin-top:12px}
+.chgpwd-box input{width:100%;box-sizing:border-box;padding:9px 12px;border:1.5px solid #ddd;border-radius:6px;font-size:13px}
+#chgpwd-error{color:#c0392b;font-size:12px;margin-top:8px;min-height:14px}
+#user-badge{display:flex;align-items:center;gap:8px;margin-left:auto;background:rgba(255,255,255,.12);border-radius:20px;padding:4px 12px 4px 8px;cursor:pointer}
+#user-badge:hover{background:rgba(255,255,255,.22)}
+#user-avatar{width:28px;height:28px;border-radius:50%;background:#c0392b;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+#user-name{font-size:12px;color:#fff;font-weight:500}
+#user-role-badge{font-size:10px;color:rgba(255,255,255,.7);background:rgba(255,255,255,.15);border-radius:10px;padding:1px 7px}
+.user-card{background:#f8f9fb;border:1px solid #e0e7ef;border-radius:8px;padding:12px 16px;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.user-card-avatar{width:36px;height:36px;border-radius:50%;background:#1a3a5c;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+.user-card-info{flex:1}
+.user-card-info strong{font-size:13px;color:#1a3a5c}
+.user-card-info span{font-size:11px;color:#888;display:block}
+.user-card-actions{display:flex;gap:6px}
+.tag-admin{background:#1a3a5c;color:#fff;font-size:10px;padding:2px 8px;border-radius:10px}
+.tag-gest{background:#2e7d32;color:#fff;font-size:10px;padding:2px 8px;border-radius:10px}
+.tag-inactif{background:#aaa;color:#fff;font-size:10px;padding:2px 8px;border-radius:10px}
+
+/* ─── DASHBOARD ─────────────────────────────────────────────────────── */
+.db-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:20px}
+.db-kpi{background:#fff;border-radius:10px;border:1px solid #e0e7ef;padding:18px 20px;display:flex;flex-direction:column;gap:4px}
+.db-kpi-icon{font-size:22px;margin-bottom:4px}
+.db-kpi-val{font-size:28px;font-weight:700;color:#1a3a5c;line-height:1}
+.db-kpi-lbl{font-size:12px;color:#888;font-weight:500}
+.db-kpi-sub{font-size:11px;color:#c0392b;font-weight:600}
+.db-charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.db-chart-card{background:#fff;border-radius:10px;border:1px solid #e0e7ef;padding:16px}
+.db-chart-card h4{font-size:13px;font-weight:600;color:#1a3a5c;margin:0 0 12px 0}
+.db-chart-card canvas{max-height:220px}
+.db-section{font-size:13px;font-weight:700;color:#1a3a5c;margin:20px 0 10px 0;padding-bottom:4px;border-bottom:2px solid #e0e7ef}
+.db-top-table{width:100%;border-collapse:collapse;font-size:12px}
+.db-top-table th{background:#1a3a5c;color:#fff;padding:6px 10px;text-align:left}
+.db-top-table td{padding:6px 10px;border-bottom:1px solid #f0f0f0}
+.db-top-table tr:nth-child(even) td{background:#f8f9fb}
+.db-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px}
+@media(max-width:900px){.db-charts,.db-row3{grid-template-columns:1fr}}
+
+/* ══════════════════════════════════════════════════════════════════════
+   RESPONSIVE MOBILE / TABLETTE
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* Menu burger — masqué par défaut, affiché sous 860px */
+#nav-burger{display:none;background:none;border:none;color:#fff;font-size:22px;cursor:pointer;padding:4px 8px;margin-left:auto}
+
+@media(max-width:860px){
+  /* ── Header ── */
+  .header{padding:10px 12px;flex-wrap:wrap;gap:8px}
+  .header h1{font-size:14px}
+  .header img{height:34px!important}
+  #nav-burger{display:block}
+  .sync-indicator{display:none}
+  #user-badge{margin-left:0;order:2}
+  #user-name{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* ── Nav devient un menu déroulant plein écran ── */
+  .nav{display:none;flex-direction:column;position:fixed;top:0;left:0;right:0;bottom:0;
+       background:#1a3a5c;z-index:2000;padding:60px 0 20px;overflow-y:auto;gap:0}
+  .nav.nav-open{display:flex}
+  .nav button{color:#fff;font-size:15px;text-align:left;padding:14px 22px;border-bottom:1px solid rgba(255,255,255,.12);
+              border-bottom-width:1px!important;margin-bottom:0;width:100%}
+  .nav button.active{color:#fff;background:rgba(255,255,255,.12);border-bottom-color:rgba(255,255,255,.12)}
+  #nav-close{display:block;position:fixed;top:14px;right:16px;z-index:2001;background:none;border:none;color:#fff;font-size:26px;cursor:pointer}
+
+  /* ── Contenu général ── */
+  .content{padding:10px 10px 70px}
+  .card{padding:12px}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .form-row,.form-row-3{grid-template-columns:1fr}
+  .epi-line,.tel-line,.tab-line,.rec-line,.pap-line{grid-template-columns:1fr}
+  .mob-stats{grid-template-columns:repeat(2,1fr)}
+  .pap-stats{grid-template-columns:repeat(2,1fr)}
+  .sig-zone{grid-template-columns:1fr}
+  .ig{grid-template-columns:1fr}
+  .db-grid{grid-template-columns:repeat(2,1fr)}
+  input,select,textarea,.btn{font-size:14px}
+  .btn{min-height:40px}
+  .btn.small{min-height:32px}
+  #login-box{width:90vw;padding:32px 24px}
+  .chgpwd-box{width:90vw;padding:24px 20px}
+
+  /* ── Tableaux → cartes empilées ── */
+  .tbl-wrap,.content table{overflow-x:visible}
+  table.resp-cards,table.resp-cards thead,table.resp-cards tbody,
+  table.resp-cards th,table.resp-cards td,table.resp-cards tr{display:block;width:100%}
+  table.resp-cards thead{display:none}
+  table.resp-cards tr{background:#fff;border:1px solid #dde;border-radius:6px;padding:10px 12px;margin-bottom:10px}
+  table.resp-cards tr:hover td{background:none}
+  table.resp-cards td{border-bottom:1px solid #f0f2f5;padding:7px 0;text-align:left!important;white-space:normal;word-break:break-word}
+  table.resp-cards td:last-child{border-bottom:none}
+  table.resp-cards td[data-label]::before{content:attr(data-label);display:block;font-size:9px;font-weight:700;
+       color:#888;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+}
+
+@media(max-width:480px){
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .mob-stats,.pap-stats,.db-grid{grid-template-columns:1fr}
+  .header h1{font-size:13px}
+  .header>div:first-child>div{display:none}
+  .cat-filter{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
+}
+
+
+
+/* ── Fiches a posteriori ───────────────────────────────────────────────── */
+.fiches-search-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:flex-end}
+.fiches-search-bar label{font-size:11px;font-weight:700;color:#1a3a5c;display:block;margin-bottom:4px}
+.fiches-search-bar input{padding:7px 10px;border:1px solid #ccd;border-radius:5px;font-size:12px;width:200px}
+.fiches-mode-toggle{display:flex;gap:0;margin-bottom:18px;position:relative;z-index:1}
+.fiches-mode-toggle button{all:unset;box-sizing:border-box;padding:8px 18px;border:1px solid #1a3a5c;background:#fff;color:#1a3a5c;font-size:12px;font-weight:600;cursor:pointer;display:inline-block}
+.fiches-mode-toggle button:first-child{border-radius:5px 0 0 5px}
+.fiches-mode-toggle button:last-child{border-radius:0 5px 5px 0;border-left:none}
+.fiches-mode-toggle button.active{background:#1a3a5c;color:#fff}
+.fiches-result-list{list-style:none;padding:0;margin:0}
+.fiches-result-list li{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #eef;font-size:12px;gap:10px}
+.fiches-result-list li:hover{background:#f6f8fc}
+.fiches-result-list .frl-info{flex:1}
+.fiches-result-list .frl-name{font-weight:700;color:#1a3a5c}
+.fiches-result-list .frl-meta{color:#777;font-size:11px;margin-top:2px}
+.fiches-result-list .frl-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.fiches-result-list .frl-tag{background:#e8f0fe;color:#1a3a5c;border-radius:3px;padding:1px 6px;font-size:10px;font-weight:600}
+.btn-gen-fiche{background:#1a3a5c;color:#fff;border:none;border-radius:5px;padding:6px 14px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn-gen-fiche:hover{background:#16304d}
+#fiches-empty{color:#999;font-size:12px;padding:20px 0;text-align:center;display:none}
+.inter-nav{display:flex;gap:6px;flex-wrap:wrap;padding:8px 20px;background:#fff;border-bottom:1px solid #e0e4ea}
+.inter-nav a{padding:6px 14px;border-radius:5px;font-size:12px;font-weight:600;text-decoration:none;color:#1a3a5c;background:#f0f4fa;border:1px solid #d0d8e8}
+.inter-nav a:hover{background:#1a3a5c;color:#fff}
+.inter-nav a.active{background:#1a3a5c;color:#fff}
+</style>
+
+<style>
+#btn-top{
+  position:fixed;bottom:24px;right:24px;
+  width:42px;height:42px;border-radius:50%;
+  background:#1a3a5c;color:#fff;border:none;
+  font-size:20px;font-weight:700;cursor:pointer;
+  box-shadow:0 3px 10px rgba(0,0,0,.25);
+  opacity:0;transition:opacity .25s;
+  z-index:999;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+}
+#btn-top:hover{background:#2a4f7a;}
+#btn-top.visible{opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-overlay" style="display:none;position:fixed;inset:0;background:#1a2e4a;z-index:9999;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:10px;padding:40px;width:340px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.3)">
+    <div style="font-size:22px;font-weight:800;color:#1a3a5c;margin-bottom:4px">GESTOCK</div>
+    <div style="font-size:11px;color:#888;margin-bottom:24px">Pôle Facilities — Domofrance</div>
+    <input id="login-user" type="text" placeholder="Identifiant" style="width:100%;padding:10px;border:1px solid #ccd;border-radius:6px;font-size:13px;margin-bottom:10px;box-sizing:border-box">
+    <input id="login-pwd" type="password" placeholder="Mot de passe" style="width:100%;padding:10px;border:1px solid #ccd;border-radius:6px;font-size:13px;margin-bottom:16px;box-sizing:border-box">
+    <button type="button" onclick="doLogin()" style="width:100%;padding:12px;background:#1a3a5c;color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:700;cursor:pointer">Se connecter</button>
+    <div id="login-error" style="color:#c53030;font-size:12px;margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div style="background:#1a2e4a;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100">
+  <div style="display:flex;align-items:center;gap:16px">
+    <div>
+      <div style="font-size:9px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.08em">Pôle Facilities</div>
+      <div style="font-size:16px;font-weight:800;color:#fff">GESTOCK</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:16px">
+    <div id="sync-dot" style="width:8px;height:8px;border-radius:50%;background:#48bb78;display:inline-block"></div>
+    <span id="sync-label" style="font-size:11px;color:rgba(255,255,255,.7)">Connexion…</span>
+    <span id="user-badge" style="background:rgba(255,255,255,.15);border-radius:20px;padding:5px 12px;font-size:12px;color:#fff"></span>
+    <a href="epi.html" style="font-size:11px;color:rgba(255,255,255,.6);text-decoration:none">← Retour GESTOCK</a>
+  </div>
+</div>
+
+<!-- NAV INTER-PAGES -->
+<div class="inter-nav">
+  <a href="epi.html">🏠 Dotation / EPI</a>
+  <a href="mobilite.html" class="active">📱 Stock Mobilité</a>
+  <a href="fontaines.html">💧 Fontaines</a>
+  <a href="papeterie.html">📄 Papeterie</a>
+  <a href="fiches.html">📋 Fiches / Historique</a>
+  <a href="dashboard.html">📊 Dashboard</a>
+  <a href="parametres.html">⚙ Paramètres</a>
+</div>
+
+<!-- CONTENU -->
+<div style="padding:16px 20px">
+  <div id="mob-msg"></div>
+  <div id="tab-mobilite" class="panel" style="display:block">
+
+  <div class="mob-stats" id="mob-stats-bar"></div>
+
+  <div style="display:flex;gap:8px;margin-bottom:12px" id="mob-subtabs">
+    <button class="cat-btn active" id="msub-tel" onclick="setMobSub('tel',this)">📱 Téléphones</button>
+    <button class="cat-btn" id="msub-tab" onclick="setMobSub('tab',this)">📟 Tablettes</button>
+    <button class="cat-btn" id="msub-badge" onclick="setMobSub('badge',this)">🪪 Badges</button>
+  </div>
+  <div style="text-align:right;margin:6px 0 10px 0"><button class="btn success" onclick="exportStockMobilite()" style="font-size:12px">📥 Export Excel</button></div>
+
+  <div id="mob-panel-tel">
+    <div class="card">
+      <h3>Téléphones — Parc</h3>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center">
+        <input type="text" id="mob-tel-search" placeholder="Rechercher IMEI, modèle, collaborateur, site…" oninput="renderMobTel()" style="max-width:340px">
+        <select id="mob-tel-filter-statut" onchange="renderMobTel()" style="width:160px">
+          <option value="">Tous les statuts</option>
+          <option value="attribue">Attribué</option>
+          <option value="disponible">Disponible</option>
+          <option value="en_reparation">En réparation</option>
+          <option value="hors_service">Hors service</option>
+        </select>
+        <button class="btn primary small" onclick="openMobForm('tel')">+ Ajouter un téléphone</button>
+      </div>
+      <div class="tbl-wrap">
+        <table><thead><tr>
+          <th>Marque / Modèle</th><th>IMEI</th><th>N° de ligne</th>
+          <th>Collaborateur</th><th>Site</th><th>Date attr.</th><th>Statut</th><th>Actions</th>
+        </tr></thead><tbody id="mob-tel-body"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <div id="mob-panel-tab" style="display:none">
+    <div class="card">
+      <h3>Tablettes — Parc</h3>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center">
+        <input type="text" id="mob-tab-search" placeholder="Rechercher nom, IMEI, modèle, collaborateur…" oninput="renderMobTab()" style="max-width:340px">
+        <select id="mob-tab-filter-statut" onchange="renderMobTab()" style="width:160px">
+          <option value="">Tous les statuts</option>
+          <option value="attribue">Attribué</option>
+          <option value="disponible">Disponible</option>
+          <option value="en_reparation">En réparation</option>
+          <option value="hors_service">Hors service</option>
+        </select>
+        <button class="btn primary small" onclick="openMobForm('tab')">+ Ajouter une tablette</button>
+      </div>
+      <div class="tbl-wrap">
+        <table><thead><tr>
+          <th>Marque / Modèle</th><th>IMEI</th><th>Utilisateur Knox</th>
+          <th>Collaborateur</th><th>Site</th><th>Date attr.</th><th>Statut</th><th>Actions</th>
+        </tr></thead><tbody id="mob-tab-body"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <div id="mob-panel-badge" style="display:none">
+    <div class="card">
+      <h3>Badges — Parc</h3>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center">
+        <input type="text" id="mob-badge-search" placeholder="Rechercher numéro, type…" oninput="renderMobBadge()" style="max-width:300px">
+        <select id="mob-badge-filter-type" onchange="renderMobBadge()" style="width:160px">
+          <option value="">Tous les types</option>
+          <option value="acces">Acces</option>
+          <option value="watchdoc">WatchDoc</option>
+          <option value="alarme">Unaverse</option>
+          <option value="telecommande_siege">Acces Siege</option>
+          <option value="castel">Castel</option>
+          <option value="autre">Autre</option>
+        </select>
+        <select id="mob-badge-filter-statut" onchange="renderMobBadge()" style="width:160px">
+          <option value="">Tous les statuts</option>
+          <option value="attribue">Attribué</option>
+          <option value="disponible">Disponible</option>
+          <option value="perdu">Perdu / Bloqué</option>
+          <option value="hors_service">Hors service</option>
+        </select>
+        <button class="btn primary small" onclick="openMobForm('badge')">+ Ajouter un badge</button>
+      </div>
+      <div class="tbl-wrap">
+        <table><thead><tr>
+          <th>N° Badge</th><th>Type</th><th>Statut</th><th>Notes</th><th>Actions</th>
+        </tr></thead><tbody id="mob-badge-body"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <div id="mob-form-card" class="card" style="display:none">
+    <h3 id="mob-form-title">Ajouter un appareil</h3>
+    <input type="hidden" id="mob-form-type">
+    <input type="hidden" id="mob-form-id">
+    <div id="mob-fields-device">
+      <div class="form-row-3">
+        <div><label>Marque</label><input type="text" id="mob-f-marque" placeholder="Samsung, Apple…"></div>
+        <div><label>Modèle</label><input type="text" id="mob-f-modele" placeholder="Galaxy A36, Tab A9+…"></div>
+        <div><label>IMEI</label><input type="text" id="mob-f-imei" placeholder="15 chiffres"></div>
+      </div>
+      <div class="form-row-3" id="mob-fields-tel-numero" style="display:none">
+        <div><label>Numéro de ligne <span style="color:#c53030">*</span></label><input type="text" id="mob-f-tel-numero" placeholder="06XXXXXXXX"></div>
+      </div>
+      <div class="form-row-3">
+        <div><label>Collaborateur</label><input type="text" id="mob-f-collaborateur" placeholder="Prénom NOM"></div>
+        <div><label>Site / Agence</label><input type="text" id="mob-f-site" placeholder="Siege, Bordeaux..."></div>
+        <div><label>Date attribution</label><input type="date" id="mob-f-date-attr"></div>
+      </div>
+    </div>
+    <div id="mob-fields-badge" style="display:none">
+      <div class="form-row">
+        <div><label>Numéro de badge</label><input type="text" id="mob-f-numero" placeholder="ex: 015863"></div>
+        <div><label>Type</label>
+          <select id="mob-f-type-badge">
+            <option value="acces">Acces</option>
+            <option value="watchdoc">WatchDoc</option>
+            <option value="alarme">Unaverse</option>
+            <option value="telecommande_siege">Acces Siege</option>
+          <option value="castel">Castel</option>
+          <option value="autre">Autre</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div><label>Statut</label>
+        <select id="mob-f-statut">
+          <option value="disponible">Disponible</option>
+          <option value="attribue">Attribué</option>
+          <option value="perdu">Perdu / Bloqué</option>
+          <option value="hors_service">Hors service</option>
+        </select>
+      </div>
+      <div><label>Notes</label><input type="text" id="mob-f-notes" placeholder="Observations…"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" onclick="saveMobDevice()">Enregistrer</button>
+      <button class="btn" onclick="closeMobForm()">Annuler</button>
+    </div>
+    <div id="mob-form-msg"></div>
+  </div>
+
+</div>
+
+<!-- STOCK EPI -->
+</div>
+
+<script src="jeton.js"></script>
+<script src="common.js?v=4"></script>
+<script src="motdepasse.js"></script>
+<script>
+// ═══ MODULE MOBILITÉ ═════════════════════════════════════════════════════════
+let mobCache={tel:[],tab:[],badge:[]};
+let currentMobSub='tel';
+
+async function loadMobDevices(){
+  setSyncStatus('syncing','Chargement mobilité…');
+  try{
+    const [tels,tabs,badges]=await Promise.all([readData('mob_telephones'),readData('mob_tablettes'),readData('mob_badges')]);
+    mobCache.tel=tels||[];mobCache.tab=tabs||[];mobCache.badge=badges||[];
+    setSyncStatus('ok','Base synchronisée');
+  }catch(e){
+    if(e.message&&e.message.includes('does not exist')){setSyncStatus('error','Tables manquantes — voir Paramètres');}
+    else{setSyncStatus('error','Erreur connexion');}
+    console.error(e);
+  }
+}
+
+function setMobSub(sub,btn){
+  currentMobSub=sub;
+  document.querySelectorAll('#mob-subtabs .cat-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('mob-panel-tel').style.display=sub==='tel'?'block':'none';
+  document.getElementById('mob-panel-tab').style.display=sub==='tab'?'block':'none';
+  document.getElementById('mob-panel-badge').style.display=sub==='badge'?'block':'none';
+  document.getElementById('mob-form-card').style.display='none';
+}
+
+function getBadgeCat(b){
+  const notes=(b.notes||'').toLowerCase();
+  const type=b.type_badge||'';
+  if(type==='telecommande_siege')return'telecommande_siege';
+  if(type==='castel')return'castel';
+  if(type==='libourne')return'libourne';
+  if(type==='alarme')return'alarme';
+  if(type==='watchdoc')return'watchdoc';
+  if(type==='acces'){
+    if(notes.includes('libourne')||notes.includes('aquitanis'))return'libourne';
+    return'siege';
+  }
+  if(notes.includes('libourne')||notes.includes('aquitanis'))return'libourne';
+  if(notes.includes('siege'))return'siege';
+  return'autre';
+}
+
+function renderMobStats(){
+  const tels=mobCache.tel,tabs=mobCache.tab,badges=mobCache.badge;
+  const telAtt=tels.filter(x=>x.statut==='Attribué'||x.statut==='attribue'||x.statut==='Attribué').length;
+  const tabAtt=tabs.filter(x=>x.statut==='Attribué'||x.statut==='attribue'||x.statut==='Attribué').length;
+  const badgeAtt=badges.filter(x=>x.statut==='Attribué'||x.statut==='attribue'||x.statut==='Attribué').length;
+
+  // Nom court (sans le code SM-xxx)
+  const shortModel=m=>m.replace(/\s*\([^)]+\)/g,'').trim();
+
+  // Compteurs téléphones par modèle
+  const telModelCount={},telModelAtt={};
+  tels.forEach(t=>{
+    const m=t.modele||'Inconnu';
+    telModelCount[m]=(telModelCount[m]||0)+1;
+    if(t.statut==='Attribué'||t.statut==='attribue')telModelAtt[m]=(telModelAtt[m]||0)+1;
+  });
+  const telModels=Object.entries(telModelCount).sort((a,b)=>b[1]-a[1]).map(([m,total])=>{
+    const att=telModelAtt[m]||0,dispo=total-att;
+    return `<div class="stat" style="border-left:3px solid #0369a1;min-width:110px">
+      <div style="font-size:11px;margin-bottom:2px">📱</div>
+      <div class="stat-n" style="font-size:18px">${total}</div>
+      <div class="stat-l" style="font-size:10px">${shortModel(m)}</div>
+      <div style="font-size:10px;color:#888;margin-top:2px">${dispo} dispo · <span style="color:#c05621">${att} attrib.</span></div>
+    </div>`;
+  }).join('');
+
+  // Compteurs tablettes par modèle
+  const tabModelCount={},tabModelAtt={};
+  tabs.forEach(t=>{
+    const m=t.modele||'Inconnu';
+    tabModelCount[m]=(tabModelCount[m]||0)+1;
+    if(t.statut==='Attribué'||t.statut==='attribue')tabModelAtt[m]=(tabModelAtt[m]||0)+1;
+  });
+  const tabModels=Object.entries(tabModelCount).sort((a,b)=>b[1]-a[1]).map(([m,total])=>{
+    const att=tabModelAtt[m]||0,dispo=total-att;
+    return `<div class="stat" style="border-left:3px solid #0891b2;min-width:110px">
+      <div style="font-size:11px;margin-bottom:2px">📟</div>
+      <div class="stat-n" style="font-size:18px">${total}</div>
+      <div class="stat-l" style="font-size:10px">${shortModel(m)}</div>
+      <div style="font-size:10px;color:#888;margin-top:2px">${dispo} dispo · <span style="color:#c05621">${att} attrib.</span></div>
+    </div>`;
+  }).join('');
+
+  // Compteurs par catégorie badge
+  const cats={libourne:0,siege:0,watchdoc:0,alarme:0,telecommande_siege:0,castel:0,autre:0};
+  const catsAtt={libourne:0,siege:0,watchdoc:0,alarme:0,telecommande_siege:0,castel:0,autre:0};
+  badges.forEach(b=>{
+    const c=getBadgeCat(b);
+    if(cats[c]!==undefined)cats[c]++;
+    if((b.statut==='Attribué'||b.statut==='attribue')&&catsAtt[c]!==undefined)catsAtt[c]++;
+  });
+
+  const badgeStat=(label,icon,cat,color)=>{
+    const total=cats[cat]||0,att=catsAtt[cat]||0,dispo=total-att;
+    return `<div class="stat" style="border-left:3px solid ${color}">
+      <div style="font-size:14px;margin-bottom:2px">${icon}</div>
+      <div class="stat-n" style="font-size:18px">${total}</div>
+      <div class="stat-l">${label}</div>
+      <div style="font-size:10px;color:#888;margin-top:2px">${dispo} dispo · <span style="color:#c05621">${att} attrib.</span></div>
+    </div>`;
+  };
+
+  document.getElementById('mob-stats-bar').innerHTML=`
+    <div class="stat"><div class="stat-n">${tels.length}</div><div class="stat-l">Téléphones</div><div style="font-size:10px;color:#888;margin-top:2px">${tels.length-telAtt} dispo · <span style="color:#c05621">${telAtt} attrib.</span></div></div>
+    ${telModels}
+    <div class="stat"><div class="stat-n">${tabs.length}</div><div class="stat-l">Tablettes</div><div style="font-size:10px;color:#888;margin-top:2px">${tabs.length-tabAtt} dispo · <span style="color:#c05621">${tabAtt} attrib.</span></div></div>
+    ${tabModels}
+    <div class="stat" style="border-left:3px solid #1a3a5c"><div class="stat-n" style="font-size:18px">${badges.length}</div><div class="stat-l">Badges total</div><div style="font-size:10px;color:#888;margin-top:2px">${badges.length-badgeAtt} dispo · <span style="color:#c05621">${badgeAtt} attrib.</span></div></div>
+    ${badgeStat('Libourne','🏠','libourne','#276749')}
+    ${badgeStat('Siege','🏢','siege','#1a3a5c')}
+    ${badgeStat('WatchDoc','📄','watchdoc','#0369a1')}
+    ${badgeStat('Unaverse','🚨','alarme','#c53030')}
+    ${badgeStat('Acces Siege','🔑','telecommande_siege','#6b21a8')}
+    ${badgeStat('Castel','🔐','castel','#92400e')}
+    ${cats.autre>0?badgeStat('Autre','🪪','autre','#888'):''}`;
+}
+
+
+function statutSelectMob(type, id, current){
+  // Options selon le type
+  const optsBase = [
+    {v:'disponible',  l:'Disponible'},
+    {v:'attribue',    l:'Attribué'},
+    {v:'en_reparation',l:'En réparation'},
+    {v:'hors_service', l:'Hors service'},
+  ];
+  const optsBadge = [
+    {v:'disponible',  l:'Disponible'},
+    {v:'attribue',    l:'Attribué'},
+    {v:'perdu',       l:'Perdu / Bloqué'},
+    {v:'hors_service', l:'Hors service'},
+  ];
+  const opts = type==='badge' ? optsBadge : optsBase;
+  const colors = {disponible:'#276749',attribue:'#1e40af',en_reparation:'#92400e',hors_service:'#c53030',perdu:'#c53030'};
+  const color = colors[current]||'#444';
+  return `<select style="font-size:11px;padding:3px 6px;border-radius:4px;border:1px solid #ccc;color:${color};font-weight:600;min-width:130px"
+    onchange="changeStatutMob('${type}','${id}',this.value,this)">
+    ${opts.map(o=>`<option value="${o.v}" ${o.v===current?'selected':''}>${o.l}</option>`).join('')}
+  </select>`;
+}
+
+async function changeStatutMob(type, id, newStatut, selectEl){
+  // Feedback visuel immédiat
+  const colors={disponible:'#276749',attribue:'#1e40af',en_reparation:'#92400e',hors_service:'#c53030',perdu:'#c53030'};
+  selectEl.style.color=colors[newStatut]||'#444';
+  selectEl.disabled=true;
+  setSyncStatus('syncing','Sauvegarde…');
+  try{
+    const table=type==='tel'?'mob_telephones':type==='tab'?'mob_tablettes':'mob_badges';
+    const arr=await readData(table);
+    const idx=arr.findIndex(x=>x.id===id);
+    if(idx>=0){
+      arr[idx]={...arr[idx],statut:newStatut,updatedAt:new Date().toISOString()};
+      await writeData(table,arr);
+      const cacheIdx=mobCache[type].findIndex(x=>x.id===id);
+      if(cacheIdx>=0)mobCache[type][cacheIdx]={...mobCache[type][cacheIdx],statut:newStatut};
+    }
+    setSyncStatus('ok','Sauvegardé');
+    renderMobStats();
+  }catch(e){
+    setSyncStatus('error','Erreur: '+e.message);
+    selectEl.disabled=false;
+  }
+  selectEl.disabled=false;
+}
+
+function statutBadge(s){
+  const map={attribue:'blue',disponible:'green',en_reparation:'yellow',hors_service:'red'};
+  const labels={attribue:'Attribué',disponible:'Disponible',en_reparation:'En réparation',hors_service:'Hors service'};
+  return `<span class="badge ${map[s]||'gray'}">${labels[s]||s}</span>`;
+}
+
+function renderMobTel(){
+  const q=(document.getElementById('mob-tel-search')?.value||'').toLowerCase();
+  const fs=document.getElementById('mob-tel-filter-statut')?.value||'';
+  let rows=mobCache.tel.filter(d=>(!fs||d.statut===fs)&&(!q||JSON.stringify(d).toLowerCase().includes(q)));
+  document.getElementById('mob-tel-body').innerHTML=rows.length
+    ?rows.map(d=>`<tr>
+        <td>${d.marque||'—'} ${d.modele||''}</td>
+        <td><code>${d.imei||'—'}</code></td>
+        <td style="font-size:11px;color:#666">${d.numero||'<span style="color:#c53030">manquant</span>'}</td>
+        <td style="font-size:11px">${d.collaborateur||'—'}</td>
+        <td style="font-size:11px">${d.site||'—'}</td>
+        <td style="font-size:11px">${d.date_attribution||'—'}</td>
+        <td>${statutSelectMob('tel',d.id,d.statut||'disponible')}</td>
+        <td style="white-space:nowrap">
+          <button class="btn small" onclick="editMobDevice('tel','${d.id}')">✏</button>
+          <button class="btn small danger" onclick="deleteMobDevice('tel','${d.id}')">✕</button>
+        </td>
+      </tr>`).join('')
+    :'<tr><td colspan="8" class="empty">Aucun téléphone enregistré</td></tr>';
+}
+
+function renderMobTab(){
+  const q=(document.getElementById('mob-tab-search')?.value||'').toLowerCase();
+  const fs=document.getElementById('mob-tab-filter-statut')?.value||'';
+  let rows=mobCache.tab.filter(d=>(!fs||d.statut===fs)&&(!q||JSON.stringify(d).toLowerCase().includes(q)));
+  document.getElementById('mob-tab-body').innerHTML=rows.length
+    ?rows.map(d=>`<tr>
+        <td>${d.marque||'—'} ${d.modele||''}</td>
+        <td><code>${d.imei||'—'}</code></td>
+        <td style="font-size:11px;color:#666">${d.nom||d.sim||'—'}</td>
+        <td style="font-size:11px">${d.collaborateur||'—'}</td>
+        <td style="font-size:11px">${d.site||'—'}</td>
+        <td style="font-size:11px">${d.date_attribution||'—'}</td>
+        <td>${statutSelectMob('tab',d.id,d.statut||'disponible')}</td>
+        <td style="white-space:nowrap">
+          <button class="btn small" onclick="editMobDevice('tab','${d.id}')">✏</button>
+          <button class="btn small danger" onclick="deleteMobDevice('tab','${d.id}')">✕</button>
+        </td>
+      </tr>`).join('')
+    :'<tr><td colspan="8" class="empty">Aucune tablette enregistrée</td></tr>';
+}
+
+function renderMobBadge(){
+  const q=(document.getElementById('mob-badge-search')?.value||'').toLowerCase();
+  const ft=document.getElementById('mob-badge-filter-type')?.value||'';
+  const fs=document.getElementById('mob-badge-filter-statut')?.value||'';
+  const typeLabel={acces:'Acces',watchdoc:'WatchDoc',alarme:'Unaverse',autre:'Autre',telecommande_siege:'Acces Siege',castel:'Castel'};
+  let rows=mobCache.badge.filter(d=>(!ft||d.type_badge===ft)&&(!fs||d.statut===fs)&&(!q||JSON.stringify(d).toLowerCase().includes(q)));
+  document.getElementById('mob-badge-body').innerHTML=rows.length
+    ?rows.map(d=>`<tr><td><strong>${d.numero||'—'}</strong></td><td><span class="badge ${d.type_badge==='watchdoc'?'blue':d.type_badge==='acces'?'green':d.type_badge==='alarme'?'red':'gray'}">${typeLabel[d.type_badge]||d.type_badge||'—'}</span></td><td>${statutSelectMob('badge',d.id,d.statut||'disponible')}</td><td style="font-size:11px;color:#666">${d.notes||'—'}</td><td style="white-space:nowrap"><button class="btn small" onclick="editMobDevice('badge','${d.id}')">✏</button><button class="btn small danger" onclick="deleteMobDevice('badge','${d.id}')">✕</button></td></tr>`).join('')
+    :'<tr><td colspan="5" class="empty">Aucun badge enregistré</td></tr>';
+}
+
+function openMobForm(type,prefill){
+  document.getElementById('mob-form-type').value=type;
+  document.getElementById('mob-form-id').value='';
+  document.getElementById('mob-form-title').textContent=type==='tel'?'Ajouter un téléphone':type==='tab'?'Ajouter une tablette':'Ajouter un badge';
+  document.getElementById('mob-fields-device').style.display=type!=='badge'?'block':'none';
+  document.getElementById('mob-fields-badge').style.display=type==='badge'?'block':'none';
+  document.getElementById('mob-fields-tel-numero').style.display=type==='tel'?'flex':'none';
+  ['mob-f-marque','mob-f-modele','mob-f-imei','mob-f-numero','mob-f-tel-numero','mob-f-notes','mob-f-collaborateur','mob-f-site'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+  const dAttr=document.getElementById('mob-f-date-attr');if(dAttr)dAttr.value='';
+  document.getElementById('mob-f-type-badge').value='acces';
+  document.getElementById('mob-f-statut').value='disponible';
+  document.getElementById('mob-form-card').style.display='block';
+  document.getElementById('mob-form-card').scrollIntoView({behavior:'smooth'});
+}
+
+function editMobDevice(type,id){
+  const d=mobCache[type].find(x=>x.id===id);if(!d)return;
+  openMobForm(type);
+  document.getElementById('mob-form-id').value=id;
+  document.getElementById('mob-form-title').textContent=type==='tel'?'Modifier le téléphone':type==='tab'?'Modifier la tablette':'Modifier le badge';
+  document.getElementById('mob-fields-device').style.display=type!=='badge'?'block':'none';
+  document.getElementById('mob-fields-badge').style.display=type==='badge'?'block':'none';
+  document.getElementById('mob-fields-tel-numero').style.display=type==='tel'?'flex':'none';
+  document.getElementById('mob-f-marque').value=d.marque||'';
+  document.getElementById('mob-f-modele').value=d.modele||'';
+  document.getElementById('mob-f-imei').value=d.imei||'';
+  document.getElementById('mob-f-numero').value=d.numero||'';
+  const ftn=document.getElementById('mob-f-tel-numero');if(ftn)ftn.value=d.numero||'';
+  document.getElementById('mob-f-type-badge').value=d.type_badge||'acces';
+  document.getElementById('mob-f-statut').value=d.statut||'disponible';
+  document.getElementById('mob-f-notes').value=d.notes||'';
+  const fc=document.getElementById('mob-f-collaborateur');if(fc)fc.value=d.collaborateur||'';
+  const fs2=document.getElementById('mob-f-site');if(fs2)fs2.value=d.site||'';
+  const fd=document.getElementById('mob-f-date-attr');if(fd)fd.value=d.date_attribution||'';
+}
+
+function closeMobForm(){document.getElementById('mob-form-card').style.display='none';}
+
+async function saveMobDevice(){
+  const type=document.getElementById('mob-form-type').value;
+  const id=document.getElementById('mob-form-id').value;
+  const table=type==='tel'?'mob_telephones':type==='tab'?'mob_tablettes':'mob_badges';
+  const isBadge=type==='badge';
+  const fc2=document.getElementById('mob-f-collaborateur');
+  const fs3=document.getElementById('mob-f-site');
+  const fd2=document.getElementById('mob-f-date-attr');
+  if(type==='tel'){
+    const telNum=(document.getElementById('mob-f-tel-numero').value||'').trim();
+    if(!telNum){showMsg('mob-form-msg','Le numéro de ligne est obligatoire pour un téléphone.','err');return}
+  }
+  const payload=isBadge?{numero:document.getElementById('mob-f-numero').value.trim(),type_badge:document.getElementById('mob-f-type-badge').value,statut:document.getElementById('mob-f-statut').value,notes:document.getElementById('mob-f-notes').value.trim()}:{marque:document.getElementById('mob-f-marque').value.trim(),modele:document.getElementById('mob-f-modele').value.trim(),imei:document.getElementById('mob-f-imei').value.trim(),numero:type==='tel'?document.getElementById('mob-f-tel-numero').value.trim():(document.getElementById('mob-f-numero')?.value||'').trim(),statut:document.getElementById('mob-f-statut').value,notes:document.getElementById('mob-f-notes').value.trim(),collaborateur:fc2?fc2.value.trim():'',site:fs3?fs3.value.trim():'',date_attribution:fd2?fd2.value:''};
+  setSyncStatus('syncing','Sauvegarde…');
+  try{
+    if(id){
+      const arr=await readData(table);
+      const idx2=arr.findIndex(x=>x.id===id);
+      if(idx2>=0){arr[idx2]={...arr[idx2],...payload};await writeData(table,arr);}
+      const idx=mobCache[type].findIndex(x=>x.id===id);
+      if(idx>=0)mobCache[type][idx]={...mobCache[type][idx],...payload};
+    }else{
+      const newId=Date.now().toString(36)+Math.random().toString(36).slice(2);
+      const entry={...payload,id:newId,createdAt:new Date().toISOString()};
+      const arr=await readData(table);arr.unshift(entry);
+      await writeData(table,arr);mobCache[type].unshift(entry);
+    }
+    setSyncStatus('ok','Sauvegardé');closeMobForm();renderMobStats();
+    if(type==='tel')renderMobTel();else if(type==='tab')renderMobTab();else renderMobBadge();
+  }catch(e){setSyncStatus('error','Erreur sauvegarde');showMsg('mob-form-msg','Erreur : '+e.message,'err');}
+}
+
+async function deleteMobDevice(type,id){
+  if(!confirm('Supprimer cet appareil définitivement ?'))return;
+  const table=type==='tel'?'mob_telephones':type==='tab'?'mob_tablettes':'mob_badges';
+  try{
+    const arr=await readData(table);
+    await writeData(table,arr.filter(x=>x.id!==id));
+    mobCache[type]=mobCache[type].filter(x=>x.id!==id);
+    renderMobStats();if(type==='tel')renderMobTel();else renderMobTab();
+  }catch(e){showMsg('mob-form-msg','Erreur suppression : '+e.message,'err')}
+}
+
+// ─── STOCK EPI ────────────────────────────────────────────────────────────────
+
+// ─── RECHERCHE MOBILITÉ ──────────────────────────────────────────────────────
+function searchMobLine(type, id, val){
+  // Met à jour le champ search et refiltre le select sans re-render complet
+  let lines, renderFn, selLookup;
+  if(type==='tel'){
+    lines=telLines; renderFn=renderTelLines;
+    selLookup=(pool,q)=>pool.filter(d=>JSON.stringify(d).toLowerCase().includes(q));
+  } else if(type==='tab'){
+    lines=tabLines; renderFn=renderTabLines;
+    selLookup=(pool,q)=>pool.filter(d=>JSON.stringify(d).toLowerCase().includes(q));
+  } else {
+    lines=badgeLines; renderFn=renderBadgeLines;
+    const tl={acces:'Acces',watchdoc:'WatchDoc',autre:'Autre',telecommande_siege:'Acces Siege',castel:'Castel'};
+    selLookup=(pool,q)=>pool.filter(d=>(d.numero||'').toLowerCase().includes(q)||(d.type_badge||'').toLowerCase().includes(q)||(d.notes||'').toLowerCase().includes(q));
+  }
+  const l=lines.find(x=>x.id===id);
+  if(!l)return;
+  l.search=val;
+  // Re-render complet pour le type (focus sur l'input de recherche, pas sur le select)
+  renderFn();
+  // Redonner le focus sur le bon champ de recherche après re-render
+  const inputs=document.querySelectorAll(`input[oninput*="searchMobLine('${type}','${id}"]`);
+  if(inputs.length){
+    const inp=inputs[0];
+    inp.focus();
+    inp.setSelectionRange(val.length,val.length);
+  }
+}
+
+// ─── EXPORT EXCEL ───────────────────────────────────────────────────────────────
+function exportStockMobilite(){
+  if(typeof XLSX==='undefined'){alert('Librairie XLSX non chargée. Vérifiez votre connexion.');return;}
+  const wb=XLSX.utils.book_new();
+  // Téléphones
+  const telRows=[['ID','Marque','Modèle','IMEI','Ligne SIM','Collaborateur','Site','Statut','Date attribution']];
+  (mobCache.tel||[]).forEach(t=>telRows.push([t.id||'',t.marque||'',t.modele||'',t.imei||'',t.sim||'',t.collaborateur||'',t.site||'',t.statut||'',t.date_attribution||'']));
+  const wsTel=XLSX.utils.aoa_to_sheet(telRows);
+  wsTel['!cols']=[{wch:14},{wch:12},{wch:22},{wch:18},{wch:14},{wch:25},{wch:16},{wch:12},{wch:16}];
+  XLSX.utils.book_append_sheet(wb,wsTel,'Telephones');
+  // Tablettes
+  const tabRows=[['ID','Nom','Marque','Modèle','IMEI','Collaborateur','Site','Statut','Date attribution']];
+  (mobCache.tab||[]).forEach(t=>tabRows.push([t.id||'',t.nom||'',t.marque||'',t.modele||'',t.imei||'',t.collaborateur||'',t.site||'',t.statut||'',t.date_attribution||'']));
+  const wsTab=XLSX.utils.aoa_to_sheet(tabRows);
+  wsTab['!cols']=[{wch:14},{wch:20},{wch:12},{wch:22},{wch:18},{wch:25},{wch:16},{wch:12},{wch:16}];
+  XLSX.utils.book_append_sheet(wb,wsTab,'Tablettes');
+  // Badges
+  const badgeLabels={acces:'Acces',watchdoc:'WatchDoc',alarme:'Unaverse',telecommande_siege:'Acces Siege',autre:'Autre'};
+  const badgeRows=[['ID','Numéro','Type','Collaborateur','Site','Statut','Date attribution']];
+  (mobCache.badge||[]).forEach(b=>badgeRows.push([b.id||'',b.numero||'',badgeLabels[b.type_badge]||b.type_badge||'',b.collaborateur||'',b.site||'',b.statut||'',b.date_attribution||'']));
+  const wsBadge=XLSX.utils.aoa_to_sheet(badgeRows);
+  wsBadge['!cols']=[{wch:14},{wch:14},{wch:20},{wch:25},{wch:16},{wch:12},{wch:16}];
+  XLSX.utils.book_append_sheet(wb,wsBadge,'Badges');
+  const date=new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb,'GESTOCK_Stock_Mobilite_'+date+'.xlsx');
+}
+
+// ─── INIT PAGE MOBILITÉ ───────────────────────────────────────────────────────
+async function initMobilite(){
+  const loginOverlay = document.getElementById('login-overlay');
+
+  // Vérifier si le jeton du poste est présent
+  if(!getDataToken()){
+    loginOverlay.style.display = 'flex';
+    return;
+  }
+
+  // Vérifier session utilisateur
+  const raw = localStorage.getItem('gestock_user');
+  if(!raw){
+    loginOverlay.style.display = 'flex';
+    return;
+  }
+
+  loginOverlay.style.display = 'none';
+  const u = JSON.parse(raw);
+  currentUser = u; // Synchroniser avec common.js
+  const badge = document.getElementById('user-badge');
+  if(badge) badge.textContent = u.nom + (u.role==='admin' ? ' · Admin' : '');
+
+  setSyncStatus('syncing','Chargement mobilité…');
+  try{
+    await loadMobDevices();
+    setSyncStatus('ok','Base synchronisée');
+    renderMobStats();
+    renderMobTel();
+    renderMobTab();
+    renderMobBadge();
+  }catch(e){
+    setSyncStatus('error','Erreur: '+e.message);
+    console.error('initMobilite error:', e);
+  }
+}
+
+// doLogin spécifique à cette page
+async function doLogin(){
+  const login = document.getElementById('login-user').value.trim().toLowerCase();
+  const pwd   = document.getElementById('login-pwd').value;
+  const errEl = document.getElementById('login-error');
+  if(!login||!pwd){errEl.textContent='Veuillez saisir votre identifiant et mot de passe.';return;}
+  errEl.textContent='';
+  try{
+    await loadUsers();
+    const user = usersCache.find(u=>u.login===login);
+    if(!user||!user.actif){errEl.textContent='Identifiant inconnu ou compte désactivé.';return;}
+    const hash = await sha256(pwd);
+    if(hash!==user.hash){errEl.textContent='Mot de passe incorrect.';return;}
+    if(user.premiere_connexion)await imposerChangementMdp(user.login);
+    currentUser = {login:user.login,nom:user.nom,role:user.role};
+    localStorage.setItem('gestock_user', JSON.stringify(currentUser));
+    await initMobilite();
+  }catch(e){
+    errEl.textContent='Erreur connexion : '+e.message;
+    console.error(e);
+  }
+}
+
+// Vérifier session existante au chargement
+(function(){
+  const raw = localStorage.getItem('gestock_user');
+  if(raw){
+    try{
+      currentUser = JSON.parse(raw);
+    }catch(e){ localStorage.removeItem('gestock_user'); }
+  }
+  initMobilite();
+})();
+
+window.addEventListener('scroll',function(){
+  const b=document.getElementById('btn-top');
+  if(b) b.classList.toggle('visible', window.scrollY > 300);
+});
+</script>
+
+<!-- Bouton retour en haut -->
+<button id="btn-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Retour en haut">↑</button>
+</body>
+</html>

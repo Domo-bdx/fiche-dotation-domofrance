@@ -468,7 +468,7 @@ tr:hover td{background:#f8f9fb}
 </div>
 
 <script src="jeton.js"></script>
-<script src="common.js?v=4"></script>
+<script src="common.js?v=5"></script>
 <script src="motdepasse.js"></script>
 <script>
 // ═══ MODULE MOBILITÉ ═════════════════════════════════════════════════════════
@@ -517,9 +517,9 @@ function getBadgeCat(b){
 
 function renderMobStats(){
   const tels=mobCache.tel,tabs=mobCache.tab,badges=mobCache.badge;
-  const telAtt=tels.filter(x=>x.statut==='Attribué'||x.statut==='attribue'||x.statut==='Attribué').length;
-  const tabAtt=tabs.filter(x=>x.statut==='Attribué'||x.statut==='attribue'||x.statut==='Attribué').length;
-  const badgeAtt=badges.filter(x=>x.statut==='Attribué'||x.statut==='attribue'||x.statut==='Attribué').length;
+  const telAtt=tels.filter(x=>codeStatut(x.statut)==='attribue').length;
+  const tabAtt=tabs.filter(x=>codeStatut(x.statut)==='attribue').length;
+  const badgeAtt=badges.filter(x=>codeStatut(x.statut)==='attribue').length;
 
   // Nom court (sans le code SM-xxx)
   const shortModel=m=>m.replace(/\s*\([^)]+\)/g,'').trim();
@@ -529,7 +529,7 @@ function renderMobStats(){
   tels.forEach(t=>{
     const m=t.modele||'Inconnu';
     telModelCount[m]=(telModelCount[m]||0)+1;
-    if(t.statut==='Attribué'||t.statut==='attribue')telModelAtt[m]=(telModelAtt[m]||0)+1;
+    if(codeStatut(t.statut)==='attribue')telModelAtt[m]=(telModelAtt[m]||0)+1;
   });
   const telModels=Object.entries(telModelCount).sort((a,b)=>b[1]-a[1]).map(([m,total])=>{
     const att=telModelAtt[m]||0,dispo=total-att;
@@ -546,7 +546,7 @@ function renderMobStats(){
   tabs.forEach(t=>{
     const m=t.modele||'Inconnu';
     tabModelCount[m]=(tabModelCount[m]||0)+1;
-    if(t.statut==='Attribué'||t.statut==='attribue')tabModelAtt[m]=(tabModelAtt[m]||0)+1;
+    if(codeStatut(t.statut)==='attribue')tabModelAtt[m]=(tabModelAtt[m]||0)+1;
   });
   const tabModels=Object.entries(tabModelCount).sort((a,b)=>b[1]-a[1]).map(([m,total])=>{
     const att=tabModelAtt[m]||0,dispo=total-att;
@@ -564,7 +564,7 @@ function renderMobStats(){
   badges.forEach(b=>{
     const c=getBadgeCat(b);
     if(cats[c]!==undefined)cats[c]++;
-    if((b.statut==='Attribué'||b.statut==='attribue')&&catsAtt[c]!==undefined)catsAtt[c]++;
+    if(codeStatut(b.statut)==='attribue'&&catsAtt[c]!==undefined)catsAtt[c]++;
   });
 
   const badgeStat=(label,icon,cat,color)=>{
@@ -650,7 +650,7 @@ function statutBadge(s){
 function renderMobTel(){
   const q=(document.getElementById('mob-tel-search')?.value||'').toLowerCase();
   const fs=document.getElementById('mob-tel-filter-statut')?.value||'';
-  let rows=mobCache.tel.filter(d=>(!fs||d.statut===fs)&&(!q||JSON.stringify(d).toLowerCase().includes(q)));
+  let rows=mobCache.tel.filter(d=>(!fs||codeStatut(d.statut)===fs)&&(!q||JSON.stringify(d).toLowerCase().includes(q)));
   document.getElementById('mob-tel-body').innerHTML=rows.length
     ?rows.map(d=>`<tr>
         <td>${d.marque||'—'} ${d.modele||''}</td>
@@ -659,7 +659,7 @@ function renderMobTel(){
         <td style="font-size:11px">${d.collaborateur||'—'}</td>
         <td style="font-size:11px">${d.site||'—'}</td>
         <td style="font-size:11px">${d.date_attribution||'—'}</td>
-        <td>${statutSelectMob('tel',d.id,d.statut||'disponible')}</td>
+        <td>${statutSelectMob('tel',d.id,codeStatut(d.statut)||'disponible')}</td>
         <td style="white-space:nowrap">
           <button class="btn small" onclick="editMobDevice('tel','${d.id}')">✏</button>
           <button class="btn small danger" onclick="deleteMobDevice('tel','${d.id}')">✕</button>
@@ -671,7 +671,7 @@ function renderMobTel(){
 function renderMobTab(){
   const q=(document.getElementById('mob-tab-search')?.value||'').toLowerCase();
   const fs=document.getElementById('mob-tab-filter-statut')?.value||'';
-  let rows=mobCache.tab.filter(d=>(!fs||d.statut===fs)&&(!q||JSON.stringify(d).toLowerCase().includes(q)));
+  let rows=mobCache.tab.filter(d=>(!fs||codeStatut(d.statut)===fs)&&(!q||JSON.stringify(d).toLowerCase().includes(q)));
   document.getElementById('mob-tab-body').innerHTML=rows.length
     ?rows.map(d=>`<tr>
         <td>${d.marque||'—'} ${d.modele||''}</td>
@@ -680,7 +680,7 @@ function renderMobTab(){
         <td style="font-size:11px">${d.collaborateur||'—'}</td>
         <td style="font-size:11px">${d.site||'—'}</td>
         <td style="font-size:11px">${d.date_attribution||'—'}</td>
-        <td>${statutSelectMob('tab',d.id,d.statut||'disponible')}</td>
+        <td>${statutSelectMob('tab',d.id,codeStatut(d.statut)||'disponible')}</td>
         <td style="white-space:nowrap">
           <button class="btn small" onclick="editMobDevice('tab','${d.id}')">✏</button>
           <button class="btn small danger" onclick="deleteMobDevice('tab','${d.id}')">✕</button>
@@ -694,9 +694,9 @@ function renderMobBadge(){
   const ft=document.getElementById('mob-badge-filter-type')?.value||'';
   const fs=document.getElementById('mob-badge-filter-statut')?.value||'';
   const typeLabel={acces:'Acces',watchdoc:'WatchDoc',alarme:'Unaverse',autre:'Autre',telecommande_siege:'Acces Siege',castel:'Castel'};
-  let rows=mobCache.badge.filter(d=>(!ft||d.type_badge===ft)&&(!fs||d.statut===fs)&&(!q||JSON.stringify(d).toLowerCase().includes(q)));
+  let rows=mobCache.badge.filter(d=>(!ft||d.type_badge===ft)&&(!fs||codeStatut(d.statut)===fs)&&(!q||JSON.stringify(d).toLowerCase().includes(q)));
   document.getElementById('mob-badge-body').innerHTML=rows.length
-    ?rows.map(d=>`<tr><td><strong>${d.numero||'—'}</strong></td><td><span class="badge ${d.type_badge==='watchdoc'?'blue':d.type_badge==='acces'?'green':d.type_badge==='alarme'?'red':'gray'}">${typeLabel[d.type_badge]||d.type_badge||'—'}</span></td><td>${statutSelectMob('badge',d.id,d.statut||'disponible')}</td><td style="font-size:11px;color:#666">${d.notes||'—'}</td><td style="white-space:nowrap"><button class="btn small" onclick="editMobDevice('badge','${d.id}')">✏</button><button class="btn small danger" onclick="deleteMobDevice('badge','${d.id}')">✕</button></td></tr>`).join('')
+    ?rows.map(d=>`<tr><td><strong>${d.numero||'—'}</strong></td><td><span class="badge ${d.type_badge==='watchdoc'?'blue':d.type_badge==='acces'?'green':d.type_badge==='alarme'?'red':'gray'}">${typeLabel[d.type_badge]||d.type_badge||'—'}</span></td><td>${statutSelectMob('badge',d.id,codeStatut(d.statut)||'disponible')}</td><td style="font-size:11px;color:#666">${d.notes||'—'}</td><td style="white-space:nowrap"><button class="btn small" onclick="editMobDevice('badge','${d.id}')">✏</button><button class="btn small danger" onclick="deleteMobDevice('badge','${d.id}')">✕</button></td></tr>`).join('')
     :'<tr><td colspan="5" class="empty">Aucun badge enregistré</td></tr>';
 }
 
@@ -729,7 +729,7 @@ function editMobDevice(type,id){
   document.getElementById('mob-f-numero').value=d.numero||'';
   const ftn=document.getElementById('mob-f-tel-numero');if(ftn)ftn.value=d.numero||'';
   document.getElementById('mob-f-type-badge').value=d.type_badge||'acces';
-  document.getElementById('mob-f-statut').value=d.statut||'disponible';
+  document.getElementById('mob-f-statut').value=codeStatut(d.statut)||'disponible';
   document.getElementById('mob-f-notes').value=d.notes||'';
   const fc=document.getElementById('mob-f-collaborateur');if(fc)fc.value=d.collaborateur||'';
   const fs2=document.getElementById('mob-f-site');if(fs2)fs2.value=d.site||'';
@@ -818,20 +818,20 @@ function exportStockMobilite(){
   const wb=XLSX.utils.book_new();
   // Téléphones
   const telRows=[['ID','Marque','Modèle','IMEI','Ligne SIM','Collaborateur','Site','Statut','Date attribution']];
-  (mobCache.tel||[]).forEach(t=>telRows.push([t.id||'',t.marque||'',t.modele||'',t.imei||'',t.sim||'',t.collaborateur||'',t.site||'',t.statut||'',t.date_attribution||'']));
+  (mobCache.tel||[]).forEach(t=>telRows.push([t.id||'',t.marque||'',t.modele||'',t.imei||'',t.sim||'',t.collaborateur||'',t.site||'',codeStatut(t.statut),t.date_attribution||'']));
   const wsTel=XLSX.utils.aoa_to_sheet(telRows);
   wsTel['!cols']=[{wch:14},{wch:12},{wch:22},{wch:18},{wch:14},{wch:25},{wch:16},{wch:12},{wch:16}];
   XLSX.utils.book_append_sheet(wb,wsTel,'Telephones');
   // Tablettes
   const tabRows=[['ID','Nom','Marque','Modèle','IMEI','Collaborateur','Site','Statut','Date attribution']];
-  (mobCache.tab||[]).forEach(t=>tabRows.push([t.id||'',t.nom||'',t.marque||'',t.modele||'',t.imei||'',t.collaborateur||'',t.site||'',t.statut||'',t.date_attribution||'']));
+  (mobCache.tab||[]).forEach(t=>tabRows.push([t.id||'',t.nom||'',t.marque||'',t.modele||'',t.imei||'',t.collaborateur||'',t.site||'',codeStatut(t.statut),t.date_attribution||'']));
   const wsTab=XLSX.utils.aoa_to_sheet(tabRows);
   wsTab['!cols']=[{wch:14},{wch:20},{wch:12},{wch:22},{wch:18},{wch:25},{wch:16},{wch:12},{wch:16}];
   XLSX.utils.book_append_sheet(wb,wsTab,'Tablettes');
   // Badges
   const badgeLabels={acces:'Acces',watchdoc:'WatchDoc',alarme:'Unaverse',telecommande_siege:'Acces Siege',autre:'Autre'};
   const badgeRows=[['ID','Numéro','Type','Collaborateur','Site','Statut','Date attribution']];
-  (mobCache.badge||[]).forEach(b=>badgeRows.push([b.id||'',b.numero||'',badgeLabels[b.type_badge]||b.type_badge||'',b.collaborateur||'',b.site||'',b.statut||'',b.date_attribution||'']));
+  (mobCache.badge||[]).forEach(b=>badgeRows.push([b.id||'',b.numero||'',badgeLabels[b.type_badge]||b.type_badge||'',b.collaborateur||'',b.site||'',codeStatut(b.statut),b.date_attribution||'']));
   const wsBadge=XLSX.utils.aoa_to_sheet(badgeRows);
   wsBadge['!cols']=[{wch:14},{wch:14},{wch:20},{wch:25},{wch:16},{wch:12},{wch:16}];
   XLSX.utils.book_append_sheet(wb,wsBadge,'Badges');

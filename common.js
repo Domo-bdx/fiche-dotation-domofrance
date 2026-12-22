@@ -187,6 +187,13 @@ function setSyncStatus(state, label){
   if(lbl) lbl.textContent = label;
 }
 
+// ─── STATUTS ─────────────────────────────────────────────────────────────────
+// Certaines fiches importées portent le libellé (« Attribué ») au lieu du code
+// (« attribue »). Toujours comparer les statuts du matériel avec cette fonction.
+function codeStatut(s){
+  return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,'_');
+}
+
 // ─── UTILS ───────────────────────────────────────────────────────────────────
 function showMsg(id, msg, type){
   const el = document.getElementById(id);

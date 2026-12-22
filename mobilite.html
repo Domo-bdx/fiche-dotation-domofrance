@@ -417,7 +417,7 @@ tr:hover td{background:#f8f9fb}
     <div id="mob-fields-device">
       <div class="form-row-3">
         <div><label>Marque</label><input type="text" id="mob-f-marque" placeholder="Samsung, Apple…"></div>
-        <div><label>Modèle</label><input type="text" id="mob-f-modele" placeholder="Galaxy A36, Tab A9+…"></div>
+        <div><label>Modèle</label><input type="text" id="mob-f-modele" list="mob-modeles" autocomplete="off" placeholder="Choisir dans la liste ou saisir…"><datalist id="mob-modeles"></datalist></div>
         <div><label>IMEI</label><input type="text" id="mob-f-imei" placeholder="15 chiffres"></div>
       </div>
       <div class="form-row-3" id="mob-fields-tel-numero" style="display:none">
@@ -700,7 +700,44 @@ function renderMobBadge(){
     :'<tr><td colspan="5" class="empty">Aucun badge enregistré</td></tr>';
 }
 
+// ─── NOMS DE MODÈLES ─────────────────────────────────────────────────────────
+// Un modèle = une seule écriture, sinon les compteurs le comptent en double.
+function cleModele(m){
+  return (m||'').replace(/\([^)]*\)?/g,'').toLowerCase().replace(/[^a-z0-9+]/g,'');
+}
+function codeModele(m){
+  return ((m||'').toUpperCase().match(/SM-[A-Z0-9]+/)||[''])[0];
+}
+// Modèles déjà en stock, du plus fréquent au plus rare
+function modelesConnus(liste){
+  const n={};
+  liste.forEach(d=>{if(d.modele)n[d.modele]=(n[d.modele]||0)+1;});
+  return Object.entries(n).sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
+}
+// Reprend l'écriture déjà utilisée si seuls les espaces, la casse ou le code SM manquant diffèrent
+function harmoniserModele(saisi,liste){
+  const cle=cleModele(saisi),code=codeModele(saisi);
+  if(!cle)return saisi;
+  return modelesConnus(liste).find(m=>{
+    const c=codeModele(m);
+    return cleModele(m)===cle&&(!code||!c||c===code);
+  })||saisi;
+}
+// Les 8 premiers chiffres de l'IMEI désignent le modèle : renvoie celui que portent
+// au moins 3 appareils du stock et 9 sur 10 de même préfixe, sinon ''
+function modeleSelonImei(imei,liste){
+  const tac=(imei||'').replace(/\D/g,'').slice(0,8);
+  if(tac.length<8)return'';
+  const memes=liste.filter(d=>d.modele&&(d.imei||'').replace(/\D/g,'').startsWith(tac));
+  const m=modelesConnus(memes)[0];
+  const n=memes.filter(d=>d.modele===m).length;
+  return n>=3&&n>=memes.length*0.9?m:'';
+}
+
 function openMobForm(type,prefill){
+  const dl=document.getElementById('mob-modeles');
+  dl.innerHTML='';
+  if(type!=='badge')modelesConnus(mobCache[type]).forEach(m=>{const o=document.createElement('option');o.value=m;dl.appendChild(o);});
   document.getElementById('mob-form-type').value=type;
   document.getElementById('mob-form-id').value='';
   document.getElementById('mob-form-title').textContent=type==='tel'?'Ajouter un téléphone':type==='tab'?'Ajouter une tablette':'Ajouter un badge';
@@ -751,6 +788,12 @@ async function saveMobDevice(){
     if(!telNum){showMsg('mob-form-msg','Le numéro de ligne est obligatoire pour un téléphone.','err');return}
   }
   const payload=isBadge?{numero:document.getElementById('mob-f-numero').value.trim(),type_badge:document.getElementById('mob-f-type-badge').value,statut:document.getElementById('mob-f-statut').value,notes:document.getElementById('mob-f-notes').value.trim()}:{marque:document.getElementById('mob-f-marque').value.trim(),modele:document.getElementById('mob-f-modele').value.trim(),imei:document.getElementById('mob-f-imei').value.trim(),numero:type==='tel'?document.getElementById('mob-f-tel-numero').value.trim():(document.getElementById('mob-f-numero')?.value||'').trim(),statut:document.getElementById('mob-f-statut').value,notes:document.getElementById('mob-f-notes').value.trim(),collaborateur:fc2?fc2.value.trim():'',site:fs3?fs3.value.trim():'',date_attribution:fd2?fd2.value:''};
+  if(!isBadge&&payload.modele){
+    const autres=mobCache[type].filter(d=>d.id!==id);
+    payload.modele=harmoniserModele(payload.modele,autres);
+    const attendu=modeleSelonImei(payload.imei,autres);
+    if(attendu&&attendu!==payload.modele&&confirm('D\'après son IMEI, cet appareil semble être un « '+attendu+' », pas un « '+payload.modele+' ».\n\nOK : enregistrer « '+attendu+' ».\nAnnuler : garder « '+payload.modele+' ».'))payload.modele=attendu;
+  }
   setSyncStatus('syncing','Sauvegarde…');
   try{
     if(id){

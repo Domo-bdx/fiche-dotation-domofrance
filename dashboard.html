@@ -554,7 +554,7 @@ Pôle Facilities — Domofrance</textarea>
 </div>
 
 <script src="jeton.js"></script>
-<script src="common.js?v=4"></script>
+<script src="common.js?v=5"></script>
 <script src="motdepasse.js"></script>
 <script>
 // ─── ÉTAT LOCAL ───────────────────────────────────────────────────────────────
@@ -796,7 +796,7 @@ function getFinContratAlertes(){
 // Matériel actuellement attribué au collaborateur (mobiles, tablettes, badges, VAE)
 function materielDe(co){
   const key=_normTok((co.prenom||'')+' '+(co.nom||''));
-  const mine=x=>x.statut==='attribue' && _normTok(x.collaborateur)===key;
+  const mine=x=>codeStatut(x.statut)==='attribue' && _normTok(x.collaborateur)===key;
   const out=[];
   (mobCache.tel||[]).filter(mine).forEach(x=>out.push('📱 '+((x.marque||'')+' '+(x.modele||'')).trim()+(x.imei?' — IMEI '+x.imei:'')));
   (mobCache.tab||[]).filter(mine).forEach(x=>out.push('📟 '+((x.marque||'')+' '+(x.modele||'')).trim()+(x.imei?' — IMEI '+x.imei:'')));
@@ -1430,12 +1430,12 @@ function renderDashboard() {
 
   // ── KPIs ──────────────────────────────────────────────────────────────
   const totalTel   = tels.length;
-  const attribTel  = tels.filter(x=>x.statut==='Attribué'||x.statut==='attribue').length;
+  const attribTel  = tels.filter(x=>codeStatut(x.statut)==='attribue').length;
   const totalTab   = tabs.length;
-  const attribTab  = tabs.filter(x=>x.statut==='Attribué'||x.statut==='attribue').length;
+  const attribTab  = tabs.filter(x=>codeStatut(x.statut)==='attribue').length;
   const totalBadge = badges.length;
-  const attribBadge= badges.filter(x=>x.statut==='Attribué'||x.statut==='Disponible'?false:true).length;
-  const dispoBadge = badges.filter(x=>x.statut==='Disponible'||x.statut==='disponible').length;
+  const attribBadge= badges.filter(x=>codeStatut(x.statut)==='attribue').length;
+  const dispoBadge = badges.filter(x=>codeStatut(x.statut)==='disponible').length;
 
   // Valeur stock EPI
   let valeurStock = 0;
@@ -1544,8 +1544,8 @@ function renderDashboard() {
   destroyChart('chart-mob-attrib');
   const ctx6 = document.getElementById('chart-mob-attrib');
   if (ctx6) {
-    const isDispo = x=>x.statut==='Disponible'||x.statut==='disponible';
-    const isAttrib= x=>x.statut==='Attribué'||x.statut==='attribue';
+    const isDispo = x=>codeStatut(x.statut)==='disponible';
+    const isAttrib= x=>codeStatut(x.statut)==='attribue';
     _dbCharts['chart-mob-attrib'] = new Chart(ctx6, { type:'bar', data:{
       labels:['Téléphones','Tablettes','Badges'],
       datasets:[

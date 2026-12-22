@@ -421,7 +421,7 @@ Pôle Facilities — Domofrance</textarea>
 </div>
 
 <script src="jeton.js"></script>
-<script src="common.js?v=4"></script>
+<script src="common.js?v=5"></script>
 <script src="motdepasse.js"></script>
 <script>
 function setSyncStatus(state, label){
@@ -710,20 +710,20 @@ function exportStockMobilite(){
   const wb=XLSX.utils.book_new();
   // Téléphones
   const telRows=[['ID','Marque','Modèle','IMEI','Ligne SIM','Collaborateur','Site','Statut','Date attribution']];
-  (mobCache.tel||[]).forEach(t=>telRows.push([t.id||'',t.marque||'',t.modele||'',t.imei||'',t.sim||'',t.collaborateur||'',t.site||'',t.statut||'',t.date_attribution||'']));
+  (mobCache.tel||[]).forEach(t=>telRows.push([t.id||'',t.marque||'',t.modele||'',t.imei||'',t.sim||'',t.collaborateur||'',t.site||'',codeStatut(t.statut),t.date_attribution||'']));
   const wsTel=XLSX.utils.aoa_to_sheet(telRows);
   wsTel['!cols']=[{wch:14},{wch:12},{wch:22},{wch:18},{wch:14},{wch:25},{wch:16},{wch:12},{wch:16}];
   XLSX.utils.book_append_sheet(wb,wsTel,'Telephones');
   // Tablettes
   const tabRows=[['ID','Nom','Marque','Modèle','IMEI','Collaborateur','Site','Statut','Date attribution']];
-  (mobCache.tab||[]).forEach(t=>tabRows.push([t.id||'',t.nom||'',t.marque||'',t.modele||'',t.imei||'',t.collaborateur||'',t.site||'',t.statut||'',t.date_attribution||'']));
+  (mobCache.tab||[]).forEach(t=>tabRows.push([t.id||'',t.nom||'',t.marque||'',t.modele||'',t.imei||'',t.collaborateur||'',t.site||'',codeStatut(t.statut),t.date_attribution||'']));
   const wsTab=XLSX.utils.aoa_to_sheet(tabRows);
   wsTab['!cols']=[{wch:14},{wch:20},{wch:12},{wch:22},{wch:18},{wch:25},{wch:16},{wch:12},{wch:16}];
   XLSX.utils.book_append_sheet(wb,wsTab,'Tablettes');
   // Badges
   const badgeLabels={acces:'Acces',watchdoc:'WatchDoc',alarme:'Unaverse',telecommande_siege:'Acces Siege',autre:'Autre'};
   const badgeRows=[['ID','Numéro','Type','Collaborateur','Site','Statut','Date attribution']];
-  (mobCache.badge||[]).forEach(b=>badgeRows.push([b.id||'',b.numero||'',badgeLabels[b.type_badge]||b.type_badge||'',b.collaborateur||'',b.site||'',b.statut||'',b.date_attribution||'']));
+  (mobCache.badge||[]).forEach(b=>badgeRows.push([b.id||'',b.numero||'',badgeLabels[b.type_badge]||b.type_badge||'',b.collaborateur||'',b.site||'',codeStatut(b.statut),b.date_attribution||'']));
   const wsBadge=XLSX.utils.aoa_to_sheet(badgeRows);
   wsBadge['!cols']=[{wch:14},{wch:14},{wch:20},{wch:25},{wch:16},{wch:12},{wch:16}];
   XLSX.utils.book_append_sheet(wb,wsBadge,'Badges');
@@ -780,12 +780,12 @@ function renderDashboard() {
 
   // ── KPIs ──────────────────────────────────────────────────────────────
   const totalTel   = tels.length;
-  const attribTel  = tels.filter(x=>x.statut==='Attribué'||x.statut==='attribue').length;
+  const attribTel  = tels.filter(x=>codeStatut(x.statut)==='attribue').length;
   const totalTab   = tabs.length;
-  const attribTab  = tabs.filter(x=>x.statut==='Attribué'||x.statut==='attribue').length;
+  const attribTab  = tabs.filter(x=>codeStatut(x.statut)==='attribue').length;
   const totalBadge = badges.length;
-  const attribBadge= badges.filter(x=>x.statut==='Attribué'||x.statut==='Disponible'?false:true).length;
-  const dispoBadge = badges.filter(x=>x.statut==='Disponible'||x.statut==='disponible').length;
+  const attribBadge= badges.filter(x=>codeStatut(x.statut)==='attribue').length;
+  const dispoBadge = badges.filter(x=>codeStatut(x.statut)==='disponible').length;
 
   // Valeur stock EPI
   let valeurStock = 0;
@@ -893,8 +893,8 @@ function renderDashboard() {
   destroyChart('chart-mob-attrib');
   const ctx6 = document.getElementById('chart-mob-attrib');
   if (ctx6) {
-    const isDispo = x=>x.statut==='Disponible'||x.statut==='disponible';
-    const isAttrib= x=>x.statut==='Attribué'||x.statut==='attribue';
+    const isDispo = x=>codeStatut(x.statut)==='disponible';
+    const isAttrib= x=>codeStatut(x.statut)==='attribue';
     _dbCharts['chart-mob-attrib'] = new Chart(ctx6, { type:'bar', data:{
       labels:['Téléphones','Tablettes','Badges'],
       datasets:[

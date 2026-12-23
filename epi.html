@@ -473,7 +473,7 @@ tr:hover td{background:#f8f9fb}
     <h3>Dernières réceptions</h3>
     <div class="tbl-wrap">
       <table><thead><tr>
-        <th>Date</th><th>N° BL</th><th>Fournisseur</th><th>Article</th><th>Taille</th><th>Qté reçue</th>
+        <th>Date</th><th>N° BL</th><th>Fournisseur</th><th>Article</th><th>Taille</th><th>Qté reçue</th><th>Saisi par</th>
       </tr></thead><tbody id="rec-histo-body"></tbody></table>
     </div>
   </div>
@@ -549,6 +549,7 @@ tr:hover td{background:#f8f9fb}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="jeton.js"></script>
+<script src="auteur.js"></script>
 <script src="motdepasse.js"></script>
 <script>
 let mobCache={tel:[],tab:[],badge:[]};
@@ -631,7 +632,7 @@ async function ghRead(path){
 async function ghWrite(path,data){
   assertToken();
   const headers=getDataHeaders();
-  const body={message:'GESTOCK update '+path,content:b64enc(JSON.stringify(data))};
+  const body={message:'GESTOCK update '+path+mentionAuteur(),content:b64enc(JSON.stringify(data))};
   if(_datashas[path])body.sha=_datashas[path];
   const r=await fetchWithTimeout(`https://api.github.com/repos/${GH_DATA_OWNER}/${GH_DATA_REPO}/contents/${path}`,{method:'PUT',headers,body:JSON.stringify(body)});
   if(!r.ok){
@@ -673,6 +674,7 @@ async function sbPost(table,body){
     await writeData('stock',obj);
     return [{...entry,id:k}];
   }
+  entry.par=auteurSaisie();
   const arr=await readData(table);
   arr.unshift(entry);
   await writeData(table,arr);
@@ -2434,8 +2436,8 @@ function resetReception(){document.getElementById('rec-bl').value='';document.ge
 function renderRecHisto(){
   const rows=mouvementsCache.filter(m=>m.type==='reception').slice(0,20);
   document.getElementById('rec-histo-body').innerHTML=rows.length
-    ?rows.map(m=>`<tr><td>${m.date||'—'}</td><td><code>${m.motif||m.prenom||'—'}</code></td><td>${m.nom||'—'}</td><td title="${m.designation}">${(m.designation||'—').length>40?(m.designation||'').slice(0,38)+'…':m.designation||'—'}</td><td style="text-align:center">${m.taille||'—'}</td><td style="text-align:center;font-weight:600;color:#276749">+${m.qte}</td></tr>`).join('')
-    :'<tr><td colspan="6" class="empty">Aucune réception enregistrée</td></tr>';
+    ?rows.map(m=>`<tr><td>${m.date||'—'}</td><td><code>${m.motif||m.prenom||'—'}</code></td><td>${m.nom||'—'}</td><td title="${m.designation}">${(m.designation||'—').length>40?(m.designation||'').slice(0,38)+'…':m.designation||'—'}</td><td style="text-align:center">${m.taille||'—'}</td><td style="text-align:center;font-weight:600;color:#276749">+${m.qte}</td><td>${m.par||'—'}</td></tr>`).join('')
+    :'<tr><td colspan="7" class="empty">Aucune réception enregistrée</td></tr>';
 }
 
 

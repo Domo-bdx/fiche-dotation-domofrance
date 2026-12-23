@@ -66,7 +66,7 @@ async function ghRead(path){
 async function ghWrite(path,data){
   assertToken();
   const headers=getDataHeaders();
-  const body={message:'GESTOCK update '+path,content:b64enc(JSON.stringify(data))};
+  const body={message:'GESTOCK update '+path+mentionAuteur(),content:b64enc(JSON.stringify(data))};
   if(_datashas[path])body.sha=_datashas[path];
   const r=await fetchWithTimeout(`https://api.github.com/repos/${GH_DATA_OWNER}/${GH_DATA_REPO}/contents/${path}`,{method:'PUT',headers,body:JSON.stringify(body)});
   if(!r.ok){
@@ -108,6 +108,7 @@ async function sbPost(table,body){
     await writeData('stock',obj);
     return [{...entry,id:k}];
   }
+  entry.par=auteurSaisie();
   const arr=await readData(table);
   arr.unshift(entry);
   await writeData(table,arr);

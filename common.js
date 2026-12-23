@@ -194,6 +194,14 @@ function codeStatut(s){
   return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,'_');
 }
 
+// ─── TYPES DE BADGE ──────────────────────────────────────────────────────────
+// WatchDoc et Acces Siege sont le même badge physique : un seul type, « acces_siege ».
+// « telecommande_siege » désigne les télécommandes Intratone, pas un badge. L'ancien
+// code « watchdoc » reste reconnu pour les fiches qui le porteraient encore.
+function codeTypeBadge(t){
+  return t==='watchdoc'?'acces_siege':(t||'');
+}
+
 // ─── UTILS ───────────────────────────────────────────────────────────────────
 function showMsg(id, msg, type){
   const el = document.getElementById(id);

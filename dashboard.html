@@ -1628,7 +1628,9 @@ async function initDashboard(){
     if(archivesOk) setSyncStatus('ok','Base synchronisée');
     else setSyncStatus('error','Archives illisibles : statistiques de mouvements incomplètes, rechargez la page');
     renderAlertes();
-    // renderStockStats() appelé quand on ouvre l'onglet Dashboard
+    // Onglet Dashboard ouvert pendant le chargement : il a été dessiné avec des données
+    // incomplètes (valeurs à 0), il faut le redessiner.
+    if(document.getElementById('local-tab-dashboard').style.display!=='none') switchLocalTab('dashboard');
   }catch(e){
     setSyncStatus('error','Erreur: '+e.message);
     console.error(e);

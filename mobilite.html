@@ -388,7 +388,8 @@ tr:hover td{background:#f8f9fb}
           <option value="">Tous les types</option>
           <option value="acces">Acces</option>
           <option value="alarme">Unaverse</option>
-          <option value="telecommande_siege">Acces Siege</option>
+          <option value="acces_siege">Acces Siege</option>
+          <option value="telecommande_siege">Télécommande Siege (Intratone)</option>
           <option value="castel">Castel</option>
           <option value="autre">Autre</option>
         </select>
@@ -435,7 +436,8 @@ tr:hover td{background:#f8f9fb}
           <select id="mob-f-type-badge">
             <option value="acces">Acces</option>
             <option value="alarme">Unaverse</option>
-            <option value="telecommande_siege">Acces Siege</option>
+            <option value="acces_siege">Acces Siege</option>
+            <option value="telecommande_siege">Télécommande Siege (Intratone)</option>
           <option value="castel">Castel</option>
           <option value="autre">Autre</option>
           </select>
@@ -499,6 +501,7 @@ function setMobSub(sub,btn){
 function getBadgeCat(b){
   const notes=(b.notes||'').toLowerCase();
   const type=codeTypeBadge(b.type_badge);
+  if(type==='acces_siege')return'acces_siege';
   if(type==='telecommande_siege')return'telecommande_siege';
   if(type==='castel')return'castel';
   if(type==='libourne')return'libourne';
@@ -556,8 +559,8 @@ function renderMobStats(){
   }).join('');
 
   // Compteurs par catégorie badge
-  const cats={libourne:0,siege:0,alarme:0,telecommande_siege:0,castel:0,autre:0};
-  const catsAtt={libourne:0,siege:0,alarme:0,telecommande_siege:0,castel:0,autre:0};
+  const cats={libourne:0,siege:0,alarme:0,acces_siege:0,telecommande_siege:0,castel:0,autre:0};
+  const catsAtt={libourne:0,siege:0,alarme:0,acces_siege:0,telecommande_siege:0,castel:0,autre:0};
   badges.forEach(b=>{
     const c=getBadgeCat(b);
     if(cats[c]!==undefined)cats[c]++;
@@ -583,7 +586,8 @@ function renderMobStats(){
     ${badgeStat('Libourne','🏠','libourne','#276749')}
     ${badgeStat('Siege','🏢','siege','#1a3a5c')}
     ${badgeStat('Unaverse','🚨','alarme','#c53030')}
-    ${badgeStat('Acces Siege','🔑','telecommande_siege','#6b21a8')}
+    ${badgeStat('Acces Siege','🔑','acces_siege','#0369a1')}
+    ${badgeStat('Télécommande Siege (Intratone)','📡','telecommande_siege','#6b21a8')}
     ${badgeStat('Castel','🔐','castel','#92400e')}
     ${cats.autre>0?badgeStat('Autre','🪪','autre','#888'):''}`;
 }
@@ -689,7 +693,7 @@ function renderMobBadge(){
   const q=(document.getElementById('mob-badge-search')?.value||'').toLowerCase();
   const ft=document.getElementById('mob-badge-filter-type')?.value||'';
   const fs=document.getElementById('mob-badge-filter-statut')?.value||'';
-  const typeLabel={acces:'Acces',watchdoc:'Acces Siege',alarme:'Unaverse',autre:'Autre',telecommande_siege:'Acces Siege',castel:'Castel'};
+  const typeLabel={acces:'Acces',acces_siege:'Acces Siege',watchdoc:'Acces Siege',alarme:'Unaverse',autre:'Autre',telecommande_siege:'Télécommande Siege (Intratone)',castel:'Castel'};
   let rows=mobCache.badge.filter(d=>(!ft||codeTypeBadge(d.type_badge)===ft)&&(!fs||codeStatut(d.statut)===fs)&&(!q||JSON.stringify(d).toLowerCase().includes(q)));
   document.getElementById('mob-badge-body').innerHTML=rows.length
     ?rows.map(d=>`<tr><td><strong>${d.numero||'—'}</strong></td><td><span class="badge ${d.type_badge==='acces'?'green':d.type_badge==='alarme'?'red':'gray'}">${typeLabel[d.type_badge]||d.type_badge||'—'}</span></td><td>${statutSelectMob('badge',d.id,codeStatut(d.statut)||'disponible')}</td><td style="font-size:11px;color:#666">${d.notes||'—'}</td><td style="white-space:nowrap"><button class="btn small" onclick="editMobDevice('badge','${d.id}')">✏</button><button class="btn small danger" onclick="deleteMobDevice('badge','${d.id}')">✕</button></td></tr>`).join('')
@@ -834,7 +838,7 @@ function searchMobLine(type, id, val){
     selLookup=(pool,q)=>pool.filter(d=>JSON.stringify(d).toLowerCase().includes(q));
   } else {
     lines=badgeLines; renderFn=renderBadgeLines;
-    const tl={acces:'Acces',watchdoc:'Acces Siege',autre:'Autre',telecommande_siege:'Acces Siege',castel:'Castel'};
+    const tl={acces:'Acces',acces_siege:'Acces Siege',watchdoc:'Acces Siege',autre:'Autre',telecommande_siege:'Télécommande Siege (Intratone)',castel:'Castel'};
     selLookup=(pool,q)=>pool.filter(d=>(d.numero||'').toLowerCase().includes(q)||(d.type_badge||'').toLowerCase().includes(q)||(d.notes||'').toLowerCase().includes(q));
   }
   const l=lines.find(x=>x.id===id);
@@ -868,7 +872,7 @@ function exportStockMobilite(){
   wsTab['!cols']=[{wch:14},{wch:20},{wch:12},{wch:22},{wch:18},{wch:25},{wch:16},{wch:12},{wch:16}];
   XLSX.utils.book_append_sheet(wb,wsTab,'Tablettes');
   // Badges
-  const badgeLabels={acces:'Acces',watchdoc:'Acces Siege',alarme:'Unaverse',telecommande_siege:'Acces Siege',autre:'Autre'};
+  const badgeLabels={acces:'Acces',acces_siege:'Acces Siege',watchdoc:'Acces Siege',alarme:'Unaverse',telecommande_siege:'Télécommande Siege (Intratone)',autre:'Autre'};
   const badgeRows=[['ID','Numéro','Type','Collaborateur','Site','Statut','Date attribution']];
   (mobCache.badge||[]).forEach(b=>badgeRows.push([b.id||'',b.numero||'',badgeLabels[b.type_badge]||b.type_badge||'',b.collaborateur||'',b.site||'',codeStatut(b.statut),b.date_attribution||'']));
   const wsBadge=XLSX.utils.aoa_to_sheet(badgeRows);

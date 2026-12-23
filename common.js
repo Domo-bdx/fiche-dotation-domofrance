@@ -195,10 +195,11 @@ function codeStatut(s){
 }
 
 // ─── TYPES DE BADGE ──────────────────────────────────────────────────────────
-// WatchDoc et Acces Siege sont le même badge physique : un seul type. L'ancien
+// WatchDoc et Acces Siege sont le même badge physique : un seul type, « acces_siege ».
+// « telecommande_siege » désigne les télécommandes Intratone, pas un badge. L'ancien
 // code « watchdoc » reste reconnu pour les fiches qui le porteraient encore.
 function codeTypeBadge(t){
-  return t==='watchdoc'?'telecommande_siege':(t||'');
+  return t==='watchdoc'?'acces_siege':(t||'');
 }
 
 // ─── UTILS ───────────────────────────────────────────────────────────────────

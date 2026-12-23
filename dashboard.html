@@ -1477,7 +1477,7 @@ function renderDashboard() {
 
   // ── Graphique 2 : badges par type ─────────────────────────────────────
   destroyChart('chart-badges-types');
-  const badgeLabels = {acces:'Acces',watchdoc:'Acces Siege',alarme:'Unaverse',telecommande_siege:'Acces Siege',autre:'Autre'};
+  const badgeLabels = {acces:'Acces',acces_siege:'Acces Siege',watchdoc:'Acces Siege',alarme:'Unaverse',telecommande_siege:'Télécommande Siege (Intratone)',autre:'Autre'};
   const badgeTypes = {};
   badges.forEach(b => { const t=badgeLabels[b.type_badge]||b.type_badge||'Autre'; badgeTypes[t]=(badgeTypes[t]||0)+1; });
   const ctx2 = document.getElementById('chart-badges-types');

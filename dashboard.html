@@ -554,7 +554,8 @@ Pôle Facilities — Domofrance</textarea>
 </div>
 
 <script src="jeton.js"></script>
-<script src="common.js?v=6"></script>
+<script src="auteur.js"></script>
+<script src="common.js?v=7"></script>
 <script src="motdepasse.js"></script>
 <script>
 // ─── ÉTAT LOCAL ───────────────────────────────────────────────────────────────
@@ -976,6 +977,7 @@ async function marquerAttenteEnvoyee(id, btnEl){
       taille: a.taille,
       qte: a.qte,
       id: 'attente-'+id,
+      par: auteurSaisie(),
       createdAt: new Date().toISOString()
     });
     await writeData('mouvements', mouvements);

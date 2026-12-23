@@ -417,7 +417,7 @@ tr:hover td{background:#f8f9fb}
       <div class="search-bar"><input type="text" id="papeterie-histo-search" placeholder="Rechercher nom, site, article…" oninput="renderPapeterieHisto()"></div>
       <div class="tbl-wrap">
         <table><thead><tr>
-          <th>Date</th><th>Type</th><th>Demandeur</th><th>Service</th><th>Site</th><th>Article</th><th style="text-align:center">Quantité</th>
+          <th>Date</th><th>Type</th><th>Demandeur</th><th>Service</th><th>Site</th><th>Article</th><th style="text-align:center">Quantité</th><th>Saisi par</th>
         </tr></thead>
         <tbody id="papeterie-histo-body"></tbody>
         </table>
@@ -435,7 +435,8 @@ tr:hover td{background:#f8f9fb}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="jeton.js"></script>
-<script src="common.js?v=6"></script>
+<script src="auteur.js"></script>
+<script src="common.js?v=7"></script>
 <script src="motdepasse.js"></script>
 <script>
 // ═══ MODULE PAPETERIE ════════════════════════════════════════════════════════
@@ -686,6 +687,7 @@ async function validerDemandePapeterie(){
         articleId:line.articleId,
         designation:art?art.designation:line.articleId,
         qte_cartons:line.qte,
+        par:auteurSaisie(),
         createdAt:new Date().toISOString()
       });
     }
@@ -777,6 +779,7 @@ async function validerReceptionPapeterie(){
         articleId:line.articleId,
         designation:art?art.designation:line.articleId,
         qte_cartons:line.qte,
+        par:auteurSaisie(),
         createdAt:new Date().toISOString()
       });
     }
@@ -806,8 +809,9 @@ function renderPapeterieHisto(){
         <td style="text-align:center;font-weight:600;${m.type==='sortie'?'color:#c05621':'color:#276749'}">
           ${m.type==='sortie'?'−':'+'}${m.qte_cartons} carton${m.qte_cartons>1?'s':''}
         </td>
+        <td>${m.par||'—'}</td>
       </tr>`).join('')
-    :'<tr><td colspan="7" class="empty">Aucun mouvement papeterie</td></tr>';
+    :'<tr><td colspan="8" class="empty">Aucun mouvement papeterie</td></tr>';
 }
 
 // ── Alertes papeterie ─────────────────────────────────────────────────────────

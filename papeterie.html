@@ -498,7 +498,7 @@ async function loadPapeterieStock(){
 }
 
 async function loadPapeterieMovements(){
-  try{papeterieMovCache=(await ghRead('data/papeterie_mouvements.json')||[]).slice(0,500);}
+  try{papeterieMovCache=await ghRead('data/papeterie_mouvements.json')||[];}
   catch(e){papeterieMovCache=[];console.error(e);}
 }
 
@@ -691,7 +691,7 @@ async function validerDemandePapeterie(){
         createdAt:new Date().toISOString()
       });
     }
-    papeterieMovCache=freshMov.slice(0,500);
+    papeterieMovCache=freshMov;
     await ghWrite('data/papeterie_mouvements.json',papeterieMovCache);
 
     renderPapeterieStats();updateAlerteBadge();
@@ -783,7 +783,7 @@ async function validerReceptionPapeterie(){
         createdAt:new Date().toISOString()
       });
     }
-    papeterieMovCache=freshMov.slice(0,500);
+    papeterieMovCache=freshMov;
     await ghWrite('data/papeterie_mouvements.json',papeterieMovCache);
 
     renderPapeterieStats();renderPapeterieStockTable();updateAlerteBadge();

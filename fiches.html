@@ -559,7 +559,7 @@ tr:hover td{background:#f8f9fb}
 </div>
 
 <script src="jeton.js"></script>
-<script src="common.js?v=5"></script>
+<script src="common.js?v=6"></script>
 <script src="motdepasse.js"></script>
 <script>
 // ─── CATALOGUE EPI (pour genererBon) ─────────────────────────────────────────
@@ -1074,7 +1074,7 @@ async function fichesGenerer(idx){
   var s = _fichesSessions[idx];
   if(!s){ console.error('Session introuvable index', idx); return; }
 
-  var badgeTypeLabels = {acces:'Acces',watchdoc:'WatchDoc',alarme:'Unaverse',autre:'Autre',telecommande_siege:'Acces Siege',castel:'Castel'};
+  var badgeTypeLabels = {acces:'Acces',watchdoc:'Acces Siege',alarme:'Unaverse',autre:'Autre',telecommande_siege:'Acces Siege',castel:'Castel'};
   var dateStr = s.date ? new Date(s.date+'T12:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'}) : '—';
   var ref = 'BON-'+(s.date||'').replace(/-/g,'').slice(2)+'-'+s.nom.slice(0,3).toUpperCase();
   var R = s.kind==='restitution';

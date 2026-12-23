@@ -922,7 +922,7 @@ function renderBadgeLines(){
   const type=document.getElementById('d-type').value;
   const dispos=mobCache.badge.filter(x=>x.statut==='disponible'||x.statut==='Disponible'||x.statut==='Disponible');
   const attribues=mobCache.badge.filter(x=>x.statut==='attribue'||x.statut==='Attribué'||x.statut==='Attribué');
-  const typeLabel={acces:'Acces',watchdoc:'WatchDoc',alarme:'Unaverse',autre:'Autre',telecommande_siege:'Acces Siege',castel:'Castel'};
+  const typeLabel={acces:'Acces',watchdoc:'Acces Siege',alarme:'Unaverse',autre:'Autre',telecommande_siege:'Acces Siege',castel:'Castel'};
   c.innerHTML=badgeLines.map(l=>{
     const sel=mobCache.badge.find(x=>x.id===l.deviceId);
     const basePool=type==='restitution'?attribues:dispos;
@@ -930,12 +930,12 @@ function renderBadgeLines(){
     const pool=!q?basePool:basePool.filter(d=>(d.numero||'').toLowerCase().includes(q)||(d.type_badge||'').toLowerCase().includes(q)||(d.notes||'').toLowerCase().includes(q));
     const opts=pool.map(d=>`<option value="${d.id}" ${d.id===l.deviceId?'selected':''}>N° ${d.numero||'?'} — ${typeLabel[d.type_badge]||d.type_badge||'?'} ${d.notes?'('+d.notes+')':''}</option>`).join('');
     const info=sel?`<div style="font-size:11px;color:#1a3a5c;margin-top:6px;padding:5px 8px;background:#eef2f7;border-radius:4px;font-weight:600">🪪 Badge N° ${sel.numero||'—'} — ${typeLabel[sel.type_badge]||sel.type_badge||'—'}</div>`:'';
-    const isWatchdoc=sel&&(sel.type_badge==='watchdoc'||(sel.notes||'').toLowerCase().includes('siege')||(sel.notes||'').toLowerCase().includes('siege'));
+    const isBadgeSiege=sel&&(['telecommande_siege','watchdoc'].includes(sel.type_badge)||(sel.notes||'').toLowerCase().includes('siege')||(sel.notes||'').toLowerCase().includes('siege'));
     const pukField=sel&&type!=='restitution'?`<div style="margin-top:8px">
-      <label style="font-size:10px;color:#666">Code PUK Siege (WatchDoc) ${isWatchdoc?'<span style="color:#1a3a5c;font-weight:700">✓ Badge Siege / WatchDoc</span>':''}</label>
+      <label style="font-size:10px;color:#666">Code PUK Siege (WatchDoc) ${isBadgeSiege?'<span style="color:#1a3a5c;font-weight:700">✓ Badge Acces Siege</span>':''}</label>
       <input type="text" placeholder="Code PUK WatchDoc" value="${l.puk_watchdoc||''}"
         onchange="updateBadgeLine('${l.id}','puk_watchdoc',this.value)"
-        style="max-width:220px;font-family:monospace;${isWatchdoc?'border-color:#1a3a5c;background:#f0f4ff':''}">
+        style="max-width:220px;font-family:monospace;${isBadgeSiege?'border-color:#1a3a5c;background:#f0f4ff':''}">
     </div>`:'';
     const nbMatch=q?pool.length:basePool.length;
     return `<div style="margin-bottom:10px;padding:10px;background:#f8f9fb;border-radius:6px;border:1px solid #eef">
@@ -1332,7 +1332,7 @@ function searchMobLine(type, id, val){
     selLookup=(pool,q)=>pool.filter(d=>JSON.stringify(d).toLowerCase().includes(q));
   } else {
     lines=badgeLines; renderFn=renderBadgeLines;
-    const tl={acces:'Acces',watchdoc:'WatchDoc',autre:'Autre',telecommande_siege:'Acces Siege',castel:'Castel'};
+    const tl={acces:'Acces',watchdoc:'Acces Siege',autre:'Autre',telecommande_siege:'Acces Siege',castel:'Castel'};
     selLookup=(pool,q)=>pool.filter(d=>(d.numero||'').toLowerCase().includes(q)||(d.type_badge||'').toLowerCase().includes(q)||(d.notes||'').toLowerCase().includes(q));
   }
   const l=lines.find(x=>x.id===id);
@@ -2226,7 +2226,7 @@ async function genererBon(){
   const dateStr=new Date(date+'T12:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});
   const ref='BON-'+date.replace(/-/g,'').slice(2)+'-'+nom.slice(0,3).toUpperCase();
   const typeLabels={dotation:'DOTATION',restitution:'RESTITUTION',remplacement:'REMPLACEMENT'};
-  const badgeTypeLabels={acces:'Acces',watchdoc:'WatchDoc',alarme:'Unaverse',autre:'Autre',telecommande_siege:'Acces Siege',castel:'Castel'};
+  const badgeTypeLabels={acces:'Acces',watchdoc:'Acces Siege',alarme:'Unaverse',autre:'Autre',telecommande_siege:'Acces Siege',castel:'Castel'};
 
   // ── Construire le HTML complet du bon ──────────────────────────────────────
   let rows='';

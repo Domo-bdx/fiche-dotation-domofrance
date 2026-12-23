@@ -421,7 +421,7 @@ Pôle Facilities — Domofrance</textarea>
 </div>
 
 <script src="jeton.js"></script>
-<script src="common.js?v=5"></script>
+<script src="common.js?v=6"></script>
 <script src="motdepasse.js"></script>
 <script>
 function setSyncStatus(state, label){
@@ -721,7 +721,7 @@ function exportStockMobilite(){
   wsTab['!cols']=[{wch:14},{wch:20},{wch:12},{wch:22},{wch:18},{wch:25},{wch:16},{wch:12},{wch:16}];
   XLSX.utils.book_append_sheet(wb,wsTab,'Tablettes');
   // Badges
-  const badgeLabels={acces:'Acces',watchdoc:'WatchDoc',alarme:'Unaverse',telecommande_siege:'Acces Siege',autre:'Autre'};
+  const badgeLabels={acces:'Acces',watchdoc:'Acces Siege',alarme:'Unaverse',telecommande_siege:'Acces Siege',autre:'Autre'};
   const badgeRows=[['ID','Numéro','Type','Collaborateur','Site','Statut','Date attribution']];
   (mobCache.badge||[]).forEach(b=>badgeRows.push([b.id||'',b.numero||'',badgeLabels[b.type_badge]||b.type_badge||'',b.collaborateur||'',b.site||'',codeStatut(b.statut),b.date_attribution||'']));
   const wsBadge=XLSX.utils.aoa_to_sheet(badgeRows);
@@ -827,7 +827,7 @@ function renderDashboard() {
 
   // ── Graphique 2 : badges par type ─────────────────────────────────────
   destroyChart('chart-badges-types');
-  const badgeLabels = {acces:'Acces',watchdoc:'WatchDoc',alarme:'Unaverse',telecommande_siege:'Acces Siege',autre:'Autre'};
+  const badgeLabels = {acces:'Acces',watchdoc:'Acces Siege',alarme:'Unaverse',telecommande_siege:'Acces Siege',autre:'Autre'};
   const badgeTypes = {};
   badges.forEach(b => { const t=badgeLabels[b.type_badge]||b.type_badge||'Autre'; badgeTypes[t]=(badgeTypes[t]||0)+1; });
   const ctx2 = document.getElementById('chart-badges-types');

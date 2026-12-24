@@ -94,6 +94,7 @@ tr:hover td{background:#f8f9fb}
   <a href="fontaines.html">💧 Fontaines</a>
   <a href="papeterie.html">📄 Papeterie</a>
   <a href="fiches.html">📋 Fiches / Historique</a>
+  <a href="alertes.html">🔔 Alertes</a>
   <a href="dashboard.html">📊 Dashboard</a>
   <a href="parametres.html">⚙ Paramètres</a>
 </div>
@@ -263,11 +264,10 @@ tr:hover td{background:#f8f9fb}
 <script src="auteur.js"></script>
 <script src="common.js?v=7"></script>
 <script src="motdepasse.js"></script>
+<script src="echeances.js"></script>
 <script>
 // ─── CONSTANTES ───────────────────────────────────────────────────────────────
 const VEL_FILE='mob_velos', CTR_FILE='mob_velos_contrats', MNT_FILE='mob_velos_maintenances';
-const FREQ_ENTRETIEN_JOURS = 365;  // annuel (à ajuster selon le contrat)
-const PREAVIS_DEFAUT = 90;         // jours
 const MNT_TYPES = {
   entretien:'Entretien périodique',
   reparation:'Réparation',
@@ -279,19 +279,6 @@ let velCache=[], ctrCache=[], mntCache=[];
 
 // ─── UTILS ────────────────────────────────────────────────────────────────────
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
-function todayISO(){return new Date().toISOString().slice(0,10);}
-function addMonths(iso,n){
-  if(!iso) return '';
-  const d=new Date(iso+'T00:00:00'); const day=d.getDate();
-  d.setMonth(d.getMonth()+n);
-  if(d.getDate()!==day) d.setDate(0);
-  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-}
-function addDays(iso,n){
-  if(!iso) return '';
-  const d=new Date(iso+'T00:00:00'); d.setDate(d.getDate()+n);
-  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-}
 function fmtDate(iso){ if(!iso) return '—'; const p=iso.split('-'); return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso; }
 function fmtEuro(n){ return (n===''||n==null||isNaN(Number(n)))?'—':Number(n).toFixed(2).replace('.',',')+' €'; }
 function newId(p){return p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
@@ -306,26 +293,6 @@ function velOptions(selected){
 }
 
 // ─── CALCULS CONTRATS / MAINTENANCES ─────────────────────────────────────────
-// Échéance effective : saisie, sinon début + durée ; en tacite reconduction, on avance par périodes jusqu'à une date future
-function ctrEcheance(c){
-  let e=c.date_echeance || (c.date_debut&&c.duree_mois ? addMonths(c.date_debut,Number(c.duree_mois)) : '');
-  let reconduit=false;
-  if(e && c.tacite!=='non' && c.statut!=='resilie' && Number(c.duree_mois)>0){
-    const t=todayISO(); let guard=0;
-    while(e<t && guard++<200){ e=addMonths(e,Number(c.duree_mois)); reconduit=true; }
-  }
-  return {date:e, reconduit};
-}
-function ctrEtat(c){
-  if(c.statut==='resilie') return 'resilie';
-  const {date}=ctrEcheance(c);
-  if(!date) return 'actif';
-  const t=todayISO();
-  if(date<t) return 'expire';
-  const preavis=Number(c.preavis_jours!==undefined&&c.preavis_jours!==''?c.preavis_jours:PREAVIS_DEFAUT);
-  if(t>=addDays(date,-preavis)) return 'preavis';
-  return 'actif';
-}
 function ctrBadge(etat){
   return {actif:'<span class="badge green">En cours</span>',preavis:'<span class="badge orange">Préavis</span>',
           expire:'<span class="badge red">Échu</span>',resilie:'<span class="badge gray">Résilié</span>'}[etat]||'';
@@ -335,11 +302,7 @@ function lastEntretien(vid){
   return l.length?l[l.length-1]:'';
 }
 function entretienEtat(v){
-  const last=lastEntretien(v.id);
-  if(!last) return {last:'',next:'',etat:'jamais'};
-  const next=addDays(last,FREQ_ENTRETIEN_JOURS);
-  const t=todayISO();
-  return {last,next,etat: next<t?'retard':(next<=addDays(t,30)?'bientot':'ok')};
+  return etatEntretien(lastEntretien(v.id),FREQ_ENTRETIEN_VAE,30);
 }
 function entBadge(etat){
   return {ok:'<span class="badge green">À jour</span>',bientot:'<span class="badge yellow">Sous 30 jours</span>',

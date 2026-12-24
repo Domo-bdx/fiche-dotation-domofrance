@@ -315,6 +315,7 @@ tr:hover td{background:#f8f9fb}
 <a href="fontaines.html">💧 Fontaines</a>
   <a href="papeterie.html" class="active">📄 Papeterie</a>
   <a href="fiches.html">📋 Fiches / Historique</a>
+  <a href="alertes.html">🔔 Alertes</a>
   <a href="dashboard.html">📊 Dashboard</a>
   <a href="parametres.html">⚙ Paramètres</a>
 </div>
@@ -438,41 +439,9 @@ tr:hover td{background:#f8f9fb}
 <script src="auteur.js"></script>
 <script src="common.js?v=7"></script>
 <script src="motdepasse.js"></script>
+<script src="catalogue.js"></script>
 <script>
 // ═══ MODULE PAPETERIE ════════════════════════════════════════════════════════
-const PAPETERIE_ARTICLES=[
-  // ── Papier ──
-  {id:'papier_A4',            designation:'Papier A4',                             type:'Papier',     famille:null,        format:'A4',          fenetre:null,  contenu:'5 rames / carton',        icon:'📄'},
-  {id:'papier_A3',            designation:'Papier A3',                             type:'Papier',     famille:null,        format:'A3',          fenetre:null,  contenu:'5 rames / carton',        icon:'📄'},
-  // ── Enveloppes Domofrance ──
-  {id:'env_domo_Moyen format_sf',       designation:'Moyen format sans fenêtre — Domofrance',          type:'Enveloppes', famille:'Domofrance', format:'Moyen format',          fenetre:false, contenu:'500 env. / carton',       icon:'✉️'},
-  {id:'env_domo_Moyen format_af',       designation:'Moyen format avec fenêtre — Domofrance',          type:'Enveloppes', famille:'Domofrance', format:'Moyen format',          fenetre:true,  contenu:'500 env. / carton',       icon:'✉️'},
-  {id:'env_domo_A4p3_sf',     designation:'Petit format sans fenêtre — Domofrance',type:'Enveloppes', famille:'Domofrance', format:'Petit format',        fenetre:false, contenu:'500 env. / carton',       icon:'✉️'},
-  {id:'env_domo_A4p3_af',     designation:'Petit format avec fenêtre — Domofrance',type:'Enveloppes', famille:'Domofrance', format:'Petit format',        fenetre:true,  contenu:'500 env. / carton',       icon:'✉️'},
-  {id:'env_domo_gf_sf',       designation:'Grand format sans fenêtre — Domofrance',type:'Enveloppes', famille:'Domofrance', format:'Grand format', fenetre:false, contenu:'250 env. / carton',       icon:'✉️'},
-  {id:'env_domo_gf_af',       designation:'Grand format avec fenêtre — Domofrance',type:'Enveloppes', famille:'Domofrance', format:'Grand format', fenetre:true,  contenu:'250 env. / carton',       icon:'✉️'},
-  // ── Enveloppes Agathe ──
-  {id:'env_agathe_Moyen format_sf',     designation:'Moyen format sans fenêtre — Agathe',              type:'Enveloppes', famille:'Agathe',     format:'Moyen format',          fenetre:false, contenu:'500 env. / carton',       icon:'✉️'},
-  {id:'env_agathe_Moyen format_af',     designation:'Moyen format avec fenêtre — Agathe',              type:'Enveloppes', famille:'Agathe',     format:'Moyen format',          fenetre:true,  contenu:'500 env. / carton',       icon:'✉️'},
-  {id:'env_agathe_A4p3_sf',   designation:'Petit format sans fenêtre — Agathe',   type:'Enveloppes', famille:'Agathe',     format:'Petit format',        fenetre:false, contenu:'500 env. / carton',       icon:'✉️'},
-  {id:'env_agathe_A4p3_af',   designation:'Petit format avec fenêtre — Agathe',   type:'Enveloppes', famille:'Agathe',     format:'Petit format',        fenetre:true,  contenu:'500 env. / carton',       icon:'✉️'},
-  {id:'env_agathe_gf_sf',     designation:'Grand format sans fenêtre — Agathe',   type:'Enveloppes', famille:'Agathe',     format:'Grand format', fenetre:false, contenu:'250 env. / carton',       icon:'✉️'},
-  {id:'env_agathe_gf_af',     designation:'Grand format avec fenêtre — Agathe',   type:'Enveloppes', famille:'Agathe',     format:'Grand format', fenetre:true,  contenu:'250 env. / carton',       icon:'✉️'},
-  // ── Enveloppes Yellome ──
-  {id:'env_yellome_Moyen format_sf',    designation:'Moyen format sans fenêtre — Yellome',             type:'Enveloppes', famille:'Yellome',    format:'Moyen format',          fenetre:false, contenu:'500 env. / carton',       icon:'✉️'},
-  {id:'env_yellome_Moyen format_af',    designation:'Moyen format avec fenêtre — Yellome',             type:'Enveloppes', famille:'Yellome',    format:'Moyen format',          fenetre:true,  contenu:'500 env. / carton',       icon:'✉️'},
-  {id:'env_yellome_A4p3_sf',  designation:'Petit format sans fenêtre — Yellome',  type:'Enveloppes', famille:'Yellome',    format:'Petit format',        fenetre:false, contenu:'500 env. / carton',       icon:'✉️'},
-  {id:'env_yellome_A4p3_af',  designation:'Petit format avec fenêtre — Yellome',  type:'Enveloppes', famille:'Yellome',    format:'Petit format',        fenetre:true,  contenu:'500 env. / carton',       icon:'✉️'},
-  {id:'env_yellome_gf_sf',    designation:'Grand format sans fenêtre — Yellome',  type:'Enveloppes', famille:'Yellome',    format:'Grand format', fenetre:false, contenu:'250 env. / carton',       icon:'✉️'},
-  {id:'env_yellome_gf_af',    designation:'Grand format avec fenêtre — Yellome',  type:'Enveloppes', famille:'Yellome',    format:'Grand format', fenetre:true,  contenu:'250 env. / carton',       icon:'✉️'},
-  // ── Enveloppes Exterra ──
-  {id:'env_exterra_Moyen format_sf',    designation:'Moyen format sans fenêtre — Exterra',             type:'Enveloppes', famille:'Exterra',    format:'Moyen format',          fenetre:false, contenu:'500 env. / carton',       icon:'✉️'},
-  {id:'env_exterra_Moyen format_af',    designation:'Moyen format avec fenêtre — Exterra',             type:'Enveloppes', famille:'Exterra',    format:'Moyen format',          fenetre:true,  contenu:'500 env. / carton',       icon:'✉️'},
-  {id:'env_exterra_A4p3_sf',  designation:'Petit format sans fenêtre — Exterra',  type:'Enveloppes', famille:'Exterra',    format:'Petit format',        fenetre:false, contenu:'500 env. / carton',       icon:'✉️'},
-  {id:'env_exterra_A4p3_af',  designation:'Petit format avec fenêtre — Exterra',  type:'Enveloppes', famille:'Exterra',    format:'Petit format',        fenetre:true,  contenu:'500 env. / carton',       icon:'✉️'},
-  {id:'env_exterra_gf_sf',    designation:'Grand format sans fenêtre — Exterra',  type:'Enveloppes', famille:'Exterra',    format:'Grand format', fenetre:false, contenu:'250 env. / carton',       icon:'✉️'},
-  {id:'env_exterra_gf_af',    designation:'Grand format avec fenêtre — Exterra',  type:'Enveloppes', famille:'Exterra',    format:'Grand format', fenetre:true,  contenu:'250 env. / carton',       icon:'✉️'},
-];
 // Familles d'enveloppes pour groupage
 const ENV_FAMILLES=['Domofrance','Agathe','Yellome','Exterra'];
 

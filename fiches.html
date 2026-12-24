@@ -315,6 +315,7 @@ tr:hover td{background:#f8f9fb}
 <a href="fontaines.html">💧 Fontaines</a>
   <a href="papeterie.html">📄 Papeterie</a>
   <a href="fiches.html" class="active">📋 Fiches / Historique</a>
+  <a href="alertes.html">🔔 Alertes</a>
   <a href="dashboard.html">📊 Dashboard</a>
   <a href="parametres.html">⚙ Paramètres</a>
 </div>
@@ -728,7 +729,7 @@ function switchLocalTab(tab){
   }
   if(tab==='alertes'){
     const el = document.getElementById('local-tab-alertes');
-    if(el) el.innerHTML = '<div class="card" style="text-align:center;padding:40px;color:#666"><p style="font-size:16px;margin-bottom:16px">📊 Les alertes de stock sont disponibles dans le Dashboard</p><a href="epi.html" style="background:#1a3a5c;color:#fff;padding:10px 24px;border-radius:6px;text-decoration:none;font-weight:600">← Retour GESTOCK</a></div>';
+    if(el) el.innerHTML = '<div class="card" style="text-align:center;padding:40px;color:#666"><p style="font-size:16px;margin-bottom:16px">🔔 Les alertes sont sur leur propre page</p><a href="alertes.html" style="background:#1a3a5c;color:#fff;padding:10px 24px;border-radius:6px;text-decoration:none;font-weight:600">Ouvrir les alertes</a></div>';
   }
   if(tab==='fiches') fichesRender();
 }

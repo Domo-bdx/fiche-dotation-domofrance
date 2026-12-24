@@ -303,6 +303,7 @@ tr:hover td{background:#f8f9fb}
 <a class="nav-btn" href="fontaines.html">💧 Fontaines</a>
 <a class="nav-btn" href="papeterie.html">📄 Papeterie</a>
 <a class="nav-btn" href="fiches.html">📋 Fiches</a>
+<a class="nav-btn" href="alertes.html">🔔 Alertes</a>
 <a class="nav-btn" href="dashboard.html">📊 Dashboard</a>
 <a class="nav-btn" href="parametres.html">⚙ Paramètres</a>
 </div>
@@ -1185,7 +1186,7 @@ async function marquerComplementEnvoye(id){
 }
 
 function updateAlerteBadge(){
-  // Badge d'alerte géré sur Dashboard — pas d'affichage dans epi.html
+  // Badge d'alerte affiché sur la page Alertes — pas d'affichage dans epi.html
 }
 
 function getAlertes(){
@@ -2878,9 +2879,9 @@ async function initApp(){
     const nPE=getPEAlertes().length;
     const nAtt=getAttentesDisponibles().length;
     const banners=[];
-    if(nAtt>0) banners.push(`<div class="banner-alerte" style="background:#f0fff4;border-color:#9ae6b4"><div style="font-size:16px">⏳</div><div style="flex:1"><strong>${nAtt} article(s) en attente prêt(s) à envoyer</strong> — stock reconstitué (voir Dashboard)</div></div>`);
-    if(n>0) banners.push(`<div class="banner-alerte"><div style="font-size:16px">📬</div><div style="flex:1"><strong>${n} article(s) EPI en alerte stock</strong> (voir Dashboard)</div></div>`);
-    if(nPE>0) banners.push(`<div class="banner-alerte" style="background:#f0fff4;border-color:#9ae6b4"><div style="font-size:16px">🎓</div><div style="flex:1"><strong>${nPE} complément(s) EPI à envoyer</strong> — fin de période d'essai (voir Dashboard)</div></div>`);
+    if(nAtt>0) banners.push(`<div class="banner-alerte" style="background:#f0fff4;border-color:#9ae6b4"><div style="font-size:16px">⏳</div><div style="flex:1"><strong>${nAtt} article(s) en attente prêt(s) à envoyer</strong> — stock reconstitué (<a href="alertes.html">voir Alertes</a>)</div></div>`);
+    if(n>0) banners.push(`<div class="banner-alerte"><div style="font-size:16px">📬</div><div style="flex:1"><strong>${n} article(s) EPI en alerte stock</strong> (<a href="alertes.html">voir Alertes</a>)</div></div>`);
+    if(nPE>0) banners.push(`<div class="banner-alerte" style="background:#f0fff4;border-color:#9ae6b4"><div style="font-size:16px">🎓</div><div style="flex:1"><strong>${nPE} complément(s) EPI à envoyer</strong> — fin de période d'essai (<a href="alertes.html">voir Alertes</a>)</div></div>`);
     const gb=document.getElementById('global-banner');
     if(banners.length && gb) gb.innerHTML=banners.join('');
     appliquerPrefillDotation();
@@ -2889,7 +2890,7 @@ async function initApp(){
   }
 }
 
-// ─── PRÉ-REMPLISSAGE DOTATION (depuis Dashboard → alerte fin PE) ─────────────
+// ─── PRÉ-REMPLISSAGE DOTATION (depuis la page Alertes) ─────────────
 function appliquerPrefillDotation(){
   const raw = localStorage.getItem('gestock_dotation_prefill');
   if(!raw) return;

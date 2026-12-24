@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alertes — GESTOCK</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;font-size:13px;background:#f4f5f7;color:#222}
+.header{background:#1a3a5c;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:12px}
+label{font-size:11px;font-weight:600;color:#444;display:block;margin-bottom:3px}
+input,select,textarea{width:100%;padding:7px 9px;border:1px solid #ccc;border-radius:4px;font-size:12px;background:#fff;color:#222}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#1a3a5c}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.btn{padding:7px 14px;border-radius:4px;border:1px solid #ccc;cursor:pointer;font-size:12px;font-weight:600;background:#fff;color:#222;transition:all .12s}
+.btn:hover{background:#f0f0f0}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:#1a3a5c;color:#fff;border-color:#1a3a5c}
+.btn.primary:hover{background:#2a4f7a}
+.btn.success{background:#276749;color:#fff;border-color:#276749}
+.btn.danger{background:#c53030;color:#fff;border-color:#c53030}
+.btn.small{padding:4px 10px;font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{background:#f0f2f5;text-align:left;padding:7px 8px;font-size:10px;font-weight:700;color:#555;white-space:nowrap;border-bottom:1px solid #dde;text-transform:uppercase}
+td{padding:6px 8px;border-bottom:1px solid #eef;vertical-align:middle}
+tr:hover td{background:#f8f9fb}
+.badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600}
+.badge.green{background:#c6f6d5;color:#276749}.badge.red{background:#fed7d7;color:#c53030}
+.badge.yellow{background:#fef3c7;color:#92400e}.badge.blue{background:#dbeafe;color:#1e40af}
+.badge.gray{background:#e2e8f0;color:#4a5568}
+.card{background:#fff;border:1px solid #dde;border-radius:6px;padding:14px;margin-bottom:14px}
+.card h3{font-size:12px;font-weight:700;color:#1a3a5c;margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid #dde;border-radius:6px;padding:12px;text-align:center}
+.stat-n{font-size:26px;font-weight:700;color:#1a3a5c;line-height:1.1}
+.stat-n.warn{color:#c05621}.stat-n.ok{color:#276749}
+.stat-l{font-size:11px;color:#666;margin-top:4px;font-weight:600}
+.tbl-wrap{overflow-x:auto}
+.empty{color:#888;font-size:12px;text-align:center;padding:24px}
+.msg{padding:8px 12px;border-radius:4px;font-size:12px;margin-top:6px}
+.msg.ok{background:#c6f6d5;color:#276749}.msg.err{background:#fed7d7;color:#c53030}.msg.info{background:#dbeafe;color:#1e40af}
+.inter-nav{display:flex;gap:6px;flex-wrap:wrap;padding:8px 20px;background:#fff;border-bottom:1px solid #e0e4ea}
+.inter-nav a{padding:6px 14px;border-radius:5px;font-size:12px;font-weight:600;text-decoration:none;color:#1a3a5c;background:#f0f4fa;border:1px solid #d0d8e8}
+.inter-nav a:hover{background:#1a3a5c;color:#fff}
+.inter-nav a.active{background:#1a3a5c;color:#fff}
+#btn-top{position:fixed;bottom:24px;right:24px;width:42px;height:42px;border-radius:50%;background:#1a3a5c;color:#fff;border:none;font-size:20px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25);opacity:0;transition:opacity .25s;z-index:999;line-height:1;display:flex;align-items:center;justify-content:center}
+#btn-top:hover{background:#2a4f7a}
+#btn-top.visible{opacity:1}
+.badge.orange{background:#feebc8;color:#c05621}
+.mail-preview{background:#f8f9fb;border:1px solid #dde;border-radius:5px;padding:12px;font-size:11px;font-family:monospace;white-space:pre-wrap;max-height:280px;overflow-y:auto;color:#333;line-height:1.6}
+.titre{font-size:15px;color:#1a3a5c;margin:22px 0 10px}
+.aide{font-size:11px;color:#555;margin-bottom:10px}
+.ligne{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#f8f9fb;border:1px solid #dde;border-radius:6px;margin-bottom:8px}
+.ligne.pret{background:#f0fff4;border-color:#9ae6b4}
+.ligne.echeance{background:#fffaf0;border-color:#f6ad55}
+.ligne.urgent{background:#fff5f5;border-color:#c53030}
+.ligne-texte{flex:1;min-width:220px;font-size:11px;color:#555;line-height:1.6}
+.ligne-texte strong:first-child{font-size:12px;color:#222}
+.ligne-actions{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.ligne ul{margin:3px 0 0 16px}
+.btn.retrait{color:#c53030;border-color:#c53030}
+a.btn{text-decoration:none;display:inline-block}
+details.card>summary{cursor:pointer;font-size:12px;font-weight:700;color:#1a3a5c}
+details.card[open]>summary{margin-bottom:10px}
+.taille{display:inline-block;margin:2px 8px 2px 0;white-space:nowrap}
+.mails{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.mails>div{border-radius:8px;padding:12px 16px;background:#e8f4f8;border:1px solid #0369a1}
+.mails>div:first-child{background:#fff3cd;border-color:#ffc107}
+@media(max-width:800px){.stats-row{grid-template-columns:repeat(2,1fr)}.ligne-actions{width:100%}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-overlay" style="display:none;position:fixed;inset:0;background:#1a2e4a;z-index:9999;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:10px;padding:40px;width:340px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.3)">
+    <div style="font-size:22px;font-weight:800;color:#1a3a5c;margin-bottom:4px">GESTOCK</div>
+    <div style="font-size:11px;color:#888;margin-bottom:24px">Pôle Facilities — Domofrance</div>
+    <input id="login-user" type="text" placeholder="Identifiant" style="width:100%;padding:10px;border:1px solid #ccd;border-radius:6px;font-size:13px;margin-bottom:10px;box-sizing:border-box">
+    <input id="login-pwd" type="password" placeholder="Mot de passe" style="width:100%;padding:10px;border:1px solid #ccd;border-radius:6px;font-size:13px;margin-bottom:16px;box-sizing:border-box">
+    <button type="button" onclick="doLogin()" style="width:100%;padding:12px;background:#1a3a5c;color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:700;cursor:pointer">Se connecter</button>
+    <div id="login-error" style="color:#c53030;font-size:12px;margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div style="background:#1a2e4a;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100">
+  <div style="display:flex;align-items:center;gap:16px">
+    <div>
+      <div style="font-size:9px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.08em">Pôle Facilities</div>
+      <div style="font-size:16px;font-weight:800;color:#fff">GESTOCK</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:16px">
+    <div id="sync-dot" style="width:8px;height:8px;border-radius:50%;background:#48bb78;display:inline-block"></div>
+    <span id="sync-label" style="font-size:11px;color:rgba(255,255,255,.7)">Connexion…</span>
+    <span id="user-badge" style="background:rgba(255,255,255,.15);border-radius:20px;padding:5px 12px;font-size:12px;color:#fff"></span>
+    <a href="epi.html" style="font-size:11px;color:rgba(255,255,255,.6);text-decoration:none">← Retour GESTOCK</a>
+  </div>
+</div>
+
+<!-- NAV INTER-PAGES -->
+<div class="inter-nav">
+  <a href="epi.html">🏠 Dotation / EPI</a>
+  <a href="mobilite.html">📱 Stock Mobilité</a>
+  <a href="vae.html">🚲 Stock VAE</a>
+  <a href="fontaines.html">💧 Fontaines</a>
+  <a href="papeterie.html">📄 Papeterie</a>
+  <a href="fiches.html">📋 Fiches / Historique</a>
+  <a href="alertes.html" class="active">🔔 Alertes</a>
+  <a href="dashboard.html">📊 Dashboard</a>
+  <a href="parametres.html">⚙ Paramètres</a>
+</div>
+
+<!-- CONTENU -->
+<div style="padding:16px 20px">
+  <div id="al-erreurs"></div>
+  <div class="stats-row" id="al-stats"></div>
+
+  <h2 class="titre" style="margin-top:0">🔔 À traiter</h2>
+  <div id="al-traiter"><div class="card empty">Chargement…</div></div>
+
+  <h2 class="titre">🛒 À commander</h2>
+  <div class="card">
+    <h3>Ruptures de stock</h3>
+    <div id="al-ruptures"></div>
+  </div>
+  <details class="card">
+    <summary id="al-bas-titre">Stock bas</summary>
+    <div id="al-bas"></div>
+  </details>
+  <div class="card">
+    <h3>📧 Récapitulatif commande — EPI &amp; Papeterie</h3>
+    <div class="aide" id="mail-to-preview"></div>
+    <div id="mail-body-preview" class="mail-preview"></div>
+    <div class="mails">
+      <div>
+        <div style="font-weight:700;color:#856404;margin-bottom:6px">🚨 Mail RUPTURES uniquement</div>
+        <div class="aide">Uniquement les articles à 0 en stock</div>
+        <button class="btn danger" onclick="ouvrirMailAlerte('ruptures')">📧 Ouvrir Outlook</button>
+        <button class="btn" onclick="copierMailAlerte('ruptures')">Copier texte</button>
+      </div>
+      <div>
+        <div style="font-weight:700;color:#1a3a5c;margin-bottom:6px">📦 Mail COMPLET (ruptures + stock bas)</div>
+        <div class="aide">Tous les articles sous le seuil d'alerte</div>
+        <button class="btn primary" onclick="ouvrirMailAlerte('tout')">📧 Ouvrir Outlook</button>
+        <button class="btn" onclick="copierMailAlerte('tout')">Copier texte</button>
+      </div>
+    </div>
+    <div style="font-size:11px;color:#888;margin-top:6px">Le texte est copié automatiquement — faites <strong>Ctrl+V</strong> dans le corps du mail Outlook.</div>
+    <div id="mail-msg"></div>
+  </div>
+
+  <h2 class="titre">⏳ En attente, rien à faire pour l'instant</h2>
+  <div id="al-attente"></div>
+
+  <h2 class="titre">🔧 Entretiens</h2>
+  <div class="card" id="al-entretiens"></div>
+</div>
+
+<script src="jeton.js"></script>
+<script src="auteur.js"></script>
+<script src="common.js?v=7"></script>
+<script src="motdepasse.js"></script>
+<script src="catalogue.js"></script>
+<script src="echeances.js"></script>
+<script src="alertes.js"></script>
+<script>
+let mobCache={tel:[],tab:[],badge:[],vae:[]};   // matériel à récupérer en fin de contrat
+
+// ─── UTILS ────────────────────────────────────────────────────────────────────
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function fmtDate(iso){return iso?iso.split('-').reverse().join('/'):'—';}
+function pl(n,mot){return n+' '+mot+(n>1?'s':'');}
+function nomCollab(x){return `<strong>${esc(((x.prenom||'')+' '+(x.nom||'')).trim())}</strong>${x.matricule?' ('+esc(x.matricule)+')':''}`;}
+
+// Exécute une action de bouton : pas de double envoi, erreur affichée, page redessinée.
+async function executer(btn,action){
+  if(btn.disabled)return;
+  btn.disabled=true;
+  try{ if(await action()!==false)renderTout(); }
+  catch(e){ console.error(e); alert('Erreur : '+e.message); }
+  finally{ btn.disabled=false; }
+}
+
+// ─── FINS DE PÉRIODE D'ESSAI ──────────────────────────────────────────────────
+function ouvrirDotationComplement(id){
+  const co = collabsCache.find(c=>c.id===id);
+  if(!co){ alert('Collaborateur introuvable.'); return; }
+  const prefill = {
+    nom: co.nom, prenom: co.prenom, matricule: co.matricule||'', site: co.site||'',
+    motif: 'Complément — après période d\'essai (3 mois)',
+    applyPack: 'complement', collabId: co.id
+  };
+  localStorage.setItem('gestock_dotation_prefill', JSON.stringify(prefill));
+  window.location.href = 'epi.html';
+}
+function annulerPE(id,btn){
+  return executer(btn,async()=>{
+    const co=collabsCache.find(c=>c.id===id);
+    const motif=prompt('Annuler l\'alerte fin de période d\'essai de '+co.prenom+' '+co.nom+' ?\n\nMotif (facultatif) :','Départ du collaborateur');
+    if(motif===null)return false; // fenêtre fermée : rien ne change
+    await _majCollab(id,c=>{c.pe_annule=true;c.date_annulation_pe=todayISO();c.motif_annulation_pe=motif.trim();});
+  });
+}
+function marquerComplementEnvoye(id,btn){
+  return executer(btn,async()=>{
+    await _majCollab(id,c=>{
+      if(c.complement_envoye)throw new Error('ce complément a déjà été marqué comme envoyé.');
+      c.complement_envoye=true;c.date_complement=todayISO();
+    });
+  });
+}
+
+// ─── FINS DE CONTRAT ──────────────────────────────────────────────────────────
+function _normTok(s){
+  return (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean).sort().join(' ');
+}
+// Matériel actuellement attribué au collaborateur (mobiles, tablettes, badges, VAE)
+function materielDe(co){
+  const key=_normTok((co.prenom||'')+' '+(co.nom||''));
+  const mine=x=>codeStatut(x.statut)==='attribue' && _normTok(x.collaborateur)===key;
+  const out=[];
+  (mobCache.tel||[]).filter(mine).forEach(x=>out.push('📱 '+((x.marque||'')+' '+(x.modele||'')).trim()+(x.imei?' — IMEI '+x.imei:'')));
+  (mobCache.tab||[]).filter(mine).forEach(x=>out.push('📟 '+((x.marque||'')+' '+(x.modele||'')).trim()+(x.imei?' — IMEI '+x.imei:'')));
+  (mobCache.badge||[]).filter(mine).forEach(x=>out.push('🪪 Badge '+(x.numero||'')));
+  (mobCache.vae||[]).filter(mine).forEach(x=>out.push('🚲 VAE '+(x.numero_serie||x.numero||'')));
+  return out;
+}
+// Relit toujours le fichier avant d'écrire, pour ne pas écraser la saisie d'un collègue
+async function _majCollab(id, fn){
+  const arr = await readData('collaborateurs') || [];
+  const i = arr.findIndex(c=>c.id===id);
+  if(i<0) throw new Error('Collaborateur introuvable.');
+  fn(arr[i]);
+  await writeData('collaborateurs', arr);
+  collabsCache = arr;
+}
+function prolongerContrat(id,btn){
+  return executer(btn,async()=>{
+    const v=document.getElementById('fc-date-'+id).value;
+    if(!v)throw new Error('indiquez la nouvelle date de fin de contrat.');
+    await _majCollab(id,c=>{c.date_fin_contrat=v;c.fin_contrat_traitee=false;});
+  });
+}
+function contratPasseCDI(id,btn){
+  return executer(btn,async()=>{
+    if(!confirm('Passer ce collaborateur en CDI ? L\'alerte de fin de contrat sera supprimée.'))return false;
+    await _majCollab(id,c=>{c.type_contrat='CDI';c.date_fin_contrat=null;c.fin_contrat_traitee=false;});
+  });
+}
+function finContratTraitee(id,btn){
+  return executer(btn,async()=>{
+    if(!confirm('Confirmer que le contrat est terminé et le matériel restitué ? L\'alerte sera retirée.'))return false;
+    await _majCollab(id,c=>{c.fin_contrat_traitee=true;c.date_fin_traitee=todayISO();});
+  });
+}
+async function mailRestitutionResponsable(id, btnEl){
+  const co = collabsCache.find(c=>c.id===id);
+  if(!co){ alert('Collaborateur introuvable.'); return; }
+  const mat = materielDe(co);
+  if(!mat.length){ alert('Aucun matériel (téléphone, tablette, badge, VAE) n\'est attribué à '+co.prenom+' '+co.nom+' : rien à demander.'); return; }
+  const cfg = loadConfig();
+  const fin = new Date(co.date_fin_contrat+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  const passe = _joursAvant(co.date_fin_contrat) < 0;
+  const corps = 'Bonjour,\n\n'
+    + 'Le contrat ('+co.type_contrat+') de '+co.prenom+' '+co.nom+(co.site?' ('+co.site+')':'')+(passe?' s\'est terminé le ':' prend fin le ')+fin+'.\n\n'
+    + 'Merci de bien vouloir lui demander de restituer, '+(passe?'dans les meilleurs délais':'au plus tard à cette date')+', le matériel suivant attribué par le Pôle Facilities :\n\n'
+    + mat.map(m=>{
+        const lib=m.replace(/^\S+\s/,'');
+        const appareil=m.startsWith('📱')||m.startsWith('📟');
+        const nature=m.startsWith('📱')?'Téléphone ':m.startsWith('📟')?'Tablette ':'';
+        return '  - '+nature+lib+(appareil?' :\n        • l\'appareil\n        • sa boîte\n        • le câble de charge':'');
+      }).join('\n')
+    + '\n\nMerci de nous remettre l\'ensemble afin que nous établissions le bon de restitution.\n\n'
+    + (cfg.signature||'Cordialement,\nPôle Facilities — Domofrance');
+  try{
+    await navigator.clipboard.writeText(corps);
+    if(btnEl){ const t=btnEl.textContent; btnEl.textContent='✓ Copié — collez dans le mail'; setTimeout(()=>{btnEl.textContent=t;},3000); }
+  }catch(e){
+    prompt('Copiez le texte du mail (Ctrl+C) :', corps);
+  }
+}
+function ouvrirRestitutionFinContrat(id){
+  const co = collabsCache.find(c=>c.id===id);
+  if(!co){ alert('Collaborateur introuvable.'); return; }
+  localStorage.setItem('gestock_dotation_prefill', JSON.stringify({
+    nom:co.nom, prenom:co.prenom, matricule:co.matricule||'', site:co.site||'',
+    motif:'Fin de contrat ('+(co.type_contrat||'')+')', type:'restitution'
+  }));
+  window.location.href='epi.html';
+}
+
+// ─── EPI EN ATTENTE ───────────────────────────────────────────────────────────
+function marquerAttenteEnvoyee(id,btn){
+  return executer(btn,async()=>{
+    const all=await readData('attentes');
+    const idx=all.findIndex(x=>x.id===id);
+    if(idx<0)throw new Error('attente introuvable.');
+    const a=all[idx];
+    if(a.statut!=='en_attente')throw new Error('cette attente a déjà été traitée.');
+
+    // 1. Déduire le stock de la quantité envoyée
+    const stockObj = await readObj('stock');
+    const k = a.ref+'__'+a.taille;
+    const existing = stockObj[k] || {qte:0, seuil:2, attribues:0};
+    const nouvelleQte = Math.max(0, (existing.qte||0) - a.qte);
+    stockObj[k] = {...existing, qte: nouvelleQte, attribues: (existing.attribues||0) + a.qte};
+    await writeData('stock', stockObj);
+    stockCache[k] = {...stockObj[k], ref:a.ref, taille:a.taille, id:k};
+
+    // 2. Créer le mouvement de dotation correspondant
+    const mouvements = await readData('mouvements') || [];
+    mouvements.unshift({
+      date: a.date,
+      type: 'dotation',
+      nom: a.nom,
+      prenom: a.prenom,
+      matricule: a.matricule||'',
+      site: a.site,
+      motif: 'Complément — article en attente envoyé',
+      designation: a.designation,
+      ref: a.ref,
+      taille: a.taille,
+      qte: a.qte,
+      id: 'attente-'+id,
+      par: auteurSaisie(),
+      createdAt: new Date().toISOString()
+    });
+    await writeData('mouvements', mouvements);
+
+    // 3. Marquer l'attente comme envoyée
+    all[idx].statut = 'envoye';
+    all[idx].date_envoi = new Date().toISOString().slice(0,10);
+    await writeData('attentes', all);
+
+    attentesCache=attentesCache.filter(x=>x.id!==id);
+    alert('✓ Envoi enregistré — stock déduit et mouvement ajouté à l\'historique.');
+  });
+}
+function annulerAttente(id,btn){
+  return executer(btn,async()=>{
+    const a=attentesCache.find(x=>x.id===id);
+    if(!confirm('Annuler cet article en attente pour '+((a.prenom||'')+' '+(a.nom||'')).trim()+' ?\n\n(démission / départ du collaborateur — aucun mouvement de stock, l\'article sort simplement de la liste)'))return false;
+    const all=await readData('attentes');
+    const x=all.find(y=>y.id===id);
+    if(!x)throw new Error('attente introuvable.');
+    if(x.statut!=='en_attente')throw new Error('cette attente a déjà été traitée.');
+    x.statut='annule';x.date_annulation=todayISO();x.motif_annulation='Départ / démission du collaborateur';
+    await writeData('attentes',all);
+    attentesCache=attentesCache.filter(y=>y.id!==id);
+  });
+}
+
+// ─── AFFICHAGE : À TRAITER ────────────────────────────────────────────────────
+function ligneAttente(a){
+  const qte=getStock(a.ref,a.taille).qte, pret=attentePrete(a);
+  return `<div class="ligne ${pret?'pret':''}">
+    <div class="ligne-texte"><strong>${esc(a.designation||a.ref)} — Taille ${esc(a.taille)} × ${esc(a.qte)}</strong><br>
+      Pour ${nomCollab(a)} — ${esc(a.site||'—')} · Dotation du ${fmtDate(a.date)}<br>
+      ${pret?`✅ Stock disponible (${qte})`:`Stock actuel : ${qte} sur ${esc(a.qte)} nécessaire${a.qte>1?'s':''}`}</div>
+    <div class="ligne-actions">
+      ${pret?`<button class="btn success small" onclick="marquerAttenteEnvoyee('${esc(a.id)}',this)">✓ Envoyé</button>`:''}
+      <button class="btn small retrait" title="Collaborateur parti ou démissionnaire" onclick="annulerAttente('${esc(a.id)}',this)">✕ Annuler</button>
+    </div></div>`;
+}
+function lignePE(co){
+  const retard=joursDepuisFinPE(co), pret=retard>=0;
+  return `<div class="ligne ${retard>7?'urgent':pret?'pret':''}">
+    <div class="ligne-texte">${nomCollab(co)}<br>
+      Site : ${esc(co.site||'—')} · Embauche : ${fmtDate(co.date_embauche)} · Fin de période d'essai : ${fmtDate(addMonths(co.date_embauche,3))}
+      ${pret?`<br>${retard>7?`🔴 En retard de ${retard} jours`:'✅ Prêt à envoyer'}`:''}</div>
+    <div class="ligne-actions">
+      ${pret?`<button class="btn primary small" onclick="ouvrirDotationComplement('${esc(co.id)}')">📋 Ouvrir la dotation</button>
+      <button class="btn success small" onclick="marquerComplementEnvoye('${esc(co.id)}',this)">✓ Complément envoyé</button>`:''}
+      <button class="btn small retrait" onclick="annulerPE('${esc(co.id)}',this)">✕ Annuler</button>
+    </div></div>`;
+}
+function ligneFinContrat(co){
+  const j=_joursAvant(co.date_fin_contrat), mat=materielDe(co), id=esc(co.id);
+  const etat=j<0?`🔴 Contrat terminé depuis ${pl(-j,'jour')}`:j===0?'🔴 Le contrat se termine aujourd\'hui':`⏳ Fin dans ${pl(j,'jour')}`;
+  return `<div class="ligne ${j<0?'urgent':'echeance'}">
+    <div class="ligne-texte">${nomCollab(co)} <span class="badge yellow">${esc(co.type_contrat)}</span><br>
+      Site : ${esc(co.site||'—')} · Fin de contrat : ${fmtDate(co.date_fin_contrat)}<br>${etat}<br>
+      Matériel à récupérer :${_materielCharge?(mat.length?'<ul>'+mat.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>':' aucun téléphone, tablette, badge ou VAE attribué.'):' non chargé, rechargez la page.'}</div>
+    <div class="ligne-actions">
+      <div style="display:flex;gap:4px"><input type="date" id="fc-date-${id}" value="${esc(co.date_fin_contrat)}" style="font-size:11px;padding:4px"><button class="btn small" title="Contrat prolongé : enregistre la nouvelle date de fin" onclick="prolongerContrat('${id}',this)">Prolonger</button></div>
+      ${_materielCharge?`<button class="btn primary small" title="Copie le texte du mail (liste du matériel) à coller dans votre message" onclick="mailRestitutionResponsable('${id}',this)">✉️ Copier le mail au responsable</button>`:''}
+      <button class="btn primary small" onclick="ouvrirRestitutionFinContrat('${id}')">↩️ Ouvrir la restitution</button>
+      <button class="btn success small" onclick="finContratTraitee('${id}',this)">✓ Matériel restitué</button>
+      <button class="btn small" onclick="contratPasseCDI('${id}',this)">Passé en CDI</button>
+    </div></div>`;
+}
+function ligneContrat(x,cle,page,onglet){
+  const a=parcs[page].appareils.find(y=>y.id===x.contrat[cle])||{};
+  const nom=page==='vae'?'VAE '+(a.numero_serie||'?'):'Fontaine '+[a.site,a.lieu].filter(Boolean).join(' — ');
+  const quand=x.etat==='expire'?`🔴 Échu depuis le ${fmtDate(x.echeance.date)}`
+    :`Échéance le ${fmtDate(x.echeance.date)}${x.contrat.tacite!=='non'?', reconduction tacite. Vérifiez au contrat si la résiliation est encore possible':''}`;
+  return `<div class="ligne ${x.etat==='expire'?'urgent':'echeance'}">
+    <div class="ligne-texte"><strong>${esc(nom)}</strong><br>${esc(x.contrat.prestataire||'—')}${x.contrat.numero_contrat?' · Contrat n° '+esc(x.contrat.numero_contrat):''}<br>${quand}</div>
+    <div class="ligne-actions"><a class="btn small" href="${page}.html" onclick="sessionStorage.setItem('${onglet}','contrats')">Voir les contrats</a></div></div>`;
+}
+function renderTraiter(){
+  const groupes=[
+    ['📦 EPI en attente — stock reconstitué',getAttentesDisponibles().map(ligneAttente)],
+    ['🎓 Fins de période d\'essai — Pack Complément à envoyer',getPEAlertes().map(lignePE)],
+    ['📅 Fins de contrat — matériel à récupérer',getFinContratAlertes().sort((a,b)=>a.date_fin_contrat.localeCompare(b.date_fin_contrat)).map(ligneFinContrat)],
+    ['💧 Contrats fontaines — préavis ou échus',getContratsAlertes(parcs.fontaines).map(x=>ligneContrat(x,'fontaine_id','fontaines','fnt_tab'))],
+    ['🚲 Contrats VAE — préavis ou échus',getContratsAlertes(parcs.vae).map(x=>ligneContrat(x,'velo_id','vae','vae_tab'))]
+  ].filter(([,lignes])=>lignes.length);
+  document.getElementById('al-traiter').innerHTML=groupes.length
+    ?groupes.map(([titre,lignes])=>`<div class="card"><h3>${titre} (${lignes.length})</h3>${lignes.join('')}</div>`).join('')
+    :`<div class="card empty">${_erreurs.length?'Aucune alerte dans les données chargées':'✓ Rien à traiter'}</div>`;
+}
+
+// ─── AFFICHAGE : À COMMANDER ──────────────────────────────────────────────────
+// Une ligne par article, avec les tailles concernées
+function tableStock(epi,pap){
+  if(!epi.length&&!pap.length)return '<div class="empty">✓ Aucun article</div>';
+  const parRef={};
+  epi.forEach(a=>{(parRef[a.ref]=parRef[a.ref]||[]).push(a);});
+  const qte=a=>`${a.qte} (seuil ${a.seuil})`;
+  const lignes=Object.values(parRef).map(l=>[l[0].nom,'EPI',l.map(a=>`<span class="taille">${a.taille==='Unique'?'':'<strong>'+esc(a.taille)+'</strong> : '}${qte(a)}</span>`).join('')])
+    .concat(pap.map(a=>[a.nom,'Papeterie',pl(a.qte,'carton')+` (seuil ${a.seuil})`]));
+  return `<div class="tbl-wrap"><table><thead><tr><th>Article</th><th>Type</th><th>Stock restant par taille</th></tr></thead><tbody>${
+    lignes.map(([nom,type,detail])=>`<tr><td>${esc(nom)}</td><td><span class="badge ${type==='EPI'?'blue':'gray'}">${type}</span></td><td>${detail}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function renderCommander(){
+  const epi=getAlertes(), pap=getPapeterieAlertes();
+  const rupture=a=>a.qte===0, bas=a=>a.qte>0;
+  document.getElementById('al-ruptures').innerHTML=tableStock(epi.filter(rupture),pap.filter(rupture));
+  document.getElementById('al-bas').innerHTML=tableStock(epi.filter(bas),pap.filter(bas));
+  document.getElementById('al-bas-titre').textContent=`Stock bas : ${epi.filter(bas).length} EPI (par taille), ${pap.filter(bas).length} papeterie`;
+  buildMailPreview('tout');
+}
+
+// ─── AFFICHAGE : EN ATTENTE ET ENTRETIENS ─────────────────────────────────────
+function renderAttente(){
+  const bloc=(titre,lignes)=>lignes.length?`<details class="card"><summary>${titre} (${lignes.length})</summary>${lignes.join('')}</details>`:'';
+  const html=bloc('📦 EPI pas encore réapprovisionnés',attentesCache.filter(a=>!attentePrete(a)).map(ligneAttente))
+    +bloc('🎓 Périodes d\'essai en cours',getToutesPE().filter(co=>joursDepuisFinPE(co)<0).sort((a,b)=>a.date_embauche.localeCompare(b.date_embauche)).map(lignePE))
+    +bloc('📅 Contrats à durée déterminée suivis, alerte le jour de la fin',getFinContratSuivis().filter(co=>!getFinContratAlertes().includes(co)).sort((a,b)=>a.date_fin_contrat.localeCompare(b.date_fin_contrat))
+      .map(co=>`<div class="ligne"><div class="ligne-texte">${nomCollab(co)} <span class="badge yellow">${esc(co.type_contrat)}</span><br>Site : ${esc(co.site||'—')} · Fin de contrat : ${fmtDate(co.date_fin_contrat)}</div></div>`));
+  document.getElementById('al-attente').innerHTML=html||'<div class="card empty">✓ Rien en attente</div>';
+}
+function renderEntretiens(){
+  const ligne=(nom,r,page,onglet)=>`<div class="ligne"><div class="ligne-texte"><strong>${nom}</strong><br>
+    ${r.retard} en retard sur ${r.total}${r.jamais?`, ${r.jamais} sans historique`:''} · Dernier entretien saisi : ${fmtDate(r.dernier)}</div>
+    <div class="ligne-actions"><a class="btn small" href="${page}.html" onclick="sessionStorage.setItem('${onglet}','maint')">Voir les entretiens</a></div></div>`;
+  document.getElementById('al-entretiens').innerHTML='<div class="aide">Ces retards ne comptent pas dans « À traiter » : ils dépendent des entretiens saisis dans GESTOCK.</div>'
+    +ligne('💧 Fontaines',resumeEntretiens(parcs.fontaines,'fontaine_id',FREQ_ENTRETIEN_FONTAINE,f=>f.statut==='active'),'fontaines','fnt_tab')
+    +ligne('🚲 VAE',resumeEntretiens(parcs.vae,'velo_id',FREQ_ENTRETIEN_VAE,v=>v.statut!=='hors_service'),'vae','vae_tab');
+}
+
+function renderTout(){
+  const n=compteurAlertes();
+  const stat=(v,label,cls)=>`<div class="stat"><div class="stat-n ${cls}">${v}</div><div class="stat-l">${label}</div></div>`;
+  document.getElementById('al-stats').innerHTML=
+    stat(n.aTraiter,'À traiter',n.aTraiter?'warn':'ok')+stat(n.ruptures,'Ruptures de stock',n.ruptures?'warn':'ok')
+    +stat(n.stockBas,'En stock bas','')+stat(attentesCache.filter(a=>!attentePrete(a)).length,'EPI attendus','');
+  renderTraiter(); renderCommander(); renderAttente(); renderEntretiens();
+}
+
+// ─── MAIL DE COMMANDE ─────────────────────────────────────────────────────────
+// Adresses, objet, introduction et signature : page Paramètres
+function loadConfig(){try{return JSON.parse(localStorage.getItem('domo_epi_cfg_v2')||'{}')}catch{return{}}}
+
+function sectionMail(titre,articles,detail){
+  if(!articles.length)return '';
+  return `\n${titre} (${pl(articles.length,'article')})\n`+detail(articles);
+}
+function detailEpi(articles){
+  const parCat={};
+  articles.forEach(a=>{(parCat[a.cat]=parCat[a.cat]||[]).push(a);});
+  return Object.entries(parCat).map(([cat,items])=>`\n  ${cat.toUpperCase()}\n`
+    +items.map(a=>`    • ${a.ref} — ${a.nom}\n      Taille ${a.taille} | Stock: ${a.qte} | Seuil: ${a.seuil}\n`).join('')).join('');
+}
+function detailPapeterie(articles){
+  return articles.map(a=>`  • ${a.nom}\n    Stock: ${pl(a.qte,'carton')} | Seuil: ${a.seuil}\n`).join('');
+}
+// Prépare le mail et son aperçu. Rend null s'il n'y a rien à commander.
+function buildMailPreview(mode){
+  const cfg=loadConfig();
+  const garder=a=>mode!=='ruptures'||a.qte===0;
+  const parties=[
+    ['EPI','ÉQUIPEMENTS DE PROTECTION INDIVIDUELLE (EPI)',getAlertes().filter(garder),detailEpi],
+    ['PAPETERIE','PAPETERIE',getPapeterieAlertes().filter(garder),detailPapeterie]
+  ].filter(p=>p[2].length);
+  const apercu=document.getElementById('mail-body-preview');
+  document.getElementById('mail-to-preview').textContent='À : '+(cfg.moi||'[Non configuré, voir Paramètres]')+([cfg.cc,cfg.rg].some(Boolean)?'  |  Cc : '+[cfg.cc,cfg.rg].filter(Boolean).join(', '):'');
+  if(!parties.length){
+    apercu.textContent='✓ Aucun article concerné — aucun mail à envoyer pour le moment.';
+    return null;
+  }
+  const noms=parties.map(p=>p[0]).join(' & ');
+  const sujet=mode==='ruptures'?`RUPTURES DE STOCK ${noms} — Domofrance Pôle Facilities`
+    :noms==='EPI'&&cfg.sujet?cfg.sujet:`ALERTE STOCK ${noms} — Domofrance Pôle Facilities`;
+  const trait='─'.repeat(52);
+  const date=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const corps=(cfg.intro||'Bonjour,\n\nVeuillez trouver ci-dessous le récapitulatif des articles dont le stock est passé sous le seuil d\'alerte.')+'\n\n'
+    +parties.map(([nom,titre,articles,detail])=>{
+      const ruptures=articles.filter(a=>a.qte===0), bas=articles.filter(a=>a.qte>0);
+      return `${titre}\n${trait}\n`+sectionMail('⛔ RUPTURES DE STOCK',ruptures,detail)+sectionMail('⚠ STOCK BAS',bas,detail)
+        +`\nNombre d'articles ${nom==='EPI'?'EPI':'papeterie'} concernés : ${articles.length} (${pl(ruptures.length,'rupture')}, ${bas.length} en stock bas)\n`;
+    }).join('\n')
+    +`\n${trait}\nRécapitulatif généré le ${date}\n\n${cfg.signature||'Cordialement,\nPôle Facilities — Domofrance'}`;
+  apercu.textContent=corps;
+  return {sujet,corps};
+}
+// Un mail établi sur un stock non chargé annoncerait de fausses ruptures
+function preparerMail(mode){
+  if(_erreurs.some(e=>e.startsWith('stock'))){showMsg('mail-msg','Stock non chargé : rechargez la page avant d\'envoyer le mail.','err');return null;}
+  const mail=buildMailPreview(mode);
+  if(!mail)showMsg('mail-msg',mode==='ruptures'?'✓ Aucune rupture en ce moment.':'✓ Aucune alerte EPI ni papeterie en ce moment.','ok');
+  return mail;
+}
+function ouvrirMailAlerte(mode){
+  const mail=preparerMail(mode); if(!mail)return;
+  const cfg=loadConfig(), cc=[cfg.cc,cfg.rg].filter(Boolean).join(';');
+  navigator.clipboard.writeText(mail.corps).then(
+    ()=>showMsg('mail-msg','✓ Texte copié — Outlook s\'ouvre, collez avec Ctrl+V.','ok'),
+    ()=>showMsg('mail-msg','Copie refusée par le navigateur : copiez le texte affiché ci-dessus.','err'));
+  const a=document.createElement('a');
+  a.href=`mailto:${encodeURIComponent(cfg.moi||'')}?${cc?'cc='+encodeURIComponent(cc)+'&':''}subject=${encodeURIComponent(mail.sujet)}`;
+  a.click();
+}
+function copierMailAlerte(mode){
+  const mail=preparerMail(mode); if(!mail)return;
+  navigator.clipboard.writeText(mail.corps).then(
+    ()=>showMsg('mail-msg','✓ Texte copié — collez avec Ctrl+V dans Outlook.','ok'),
+    ()=>showMsg('mail-msg','Copie refusée par le navigateur : copiez le texte affiché ci-dessus.','err'));
+}
+
+// ─── INIT / LOGIN ─────────────────────────────────────────────────────────────
+let _erreurs=[];              // données non chargées
+let _materielCharge=false;
+
+async function chargerMateriel(){
+  const [tel,tab,badge]=await Promise.all(['mob_telephones','mob_tablettes','mob_badges'].map(readData));
+  mobCache={tel,tab,badge,vae:parcs.vae.appareils};
+}
+async function initAlertes(){
+  const loginOverlay=document.getElementById('login-overlay');
+  if(!getDataToken()||!localStorage.getItem('gestock_user')){ loginOverlay.style.display='flex'; return; }
+  loginOverlay.style.display='none';
+  currentUser=JSON.parse(localStorage.getItem('gestock_user'));
+  document.getElementById('user-badge').textContent=currentUser.nom+(currentUser.role==='admin'?' · Admin':'');
+  setSyncStatus('syncing','Chargement…');
+  _erreurs=await chargerAlertes();
+  // Les fiches du matériel sont lourdes : lues seulement s'il y en a à récupérer
+  if(getFinContratAlertes().length){
+    try{ await chargerMateriel(); _materielCharge=!_erreurs.includes('VAE'); }
+    catch(e){ console.error('chargerMateriel',e); }
+    if(!_materielCharge&&!_erreurs.includes('VAE'))_erreurs.push('matériel attribué');
+  }
+  document.getElementById('al-erreurs').innerHTML=_erreurs.length
+    ?`<div class="msg err" style="margin:0 0 14px">Données non chargées : ${_erreurs.join(', ')}. Les alertes correspondantes sont absentes ou fausses. Rechargez la page.</div>`:'';
+  if(_erreurs.length)setSyncStatus('error','Chargement incomplet'); else setSyncStatus('ok','Base synchronisée');
+  renderTout();
+}
+async function doLogin(){
+  const login=document.getElementById('login-user').value.trim().toLowerCase();
+  const pwd=document.getElementById('login-pwd').value;
+  const errEl=document.getElementById('login-error');
+  if(!login||!pwd){errEl.textContent='Veuillez saisir votre identifiant et mot de passe.';return;}
+  errEl.textContent='';
+  try{
+    await loadUsers();
+    const user=usersCache.find(u=>u.login===login);
+    if(!user||!user.actif){errEl.textContent='Identifiant inconnu ou compte désactivé.';return;}
+    const hash=await sha256(pwd);
+    if(hash!==user.hash){errEl.textContent='Mot de passe incorrect.';return;}
+    if(user.premiere_connexion)await imposerChangementMdp(user.login);
+    currentUser={login:user.login,nom:user.nom,role:user.role};
+    localStorage.setItem('gestock_user',JSON.stringify(currentUser));
+    await initAlertes();
+  }catch(e){ errEl.textContent='Erreur connexion : '+e.message; console.error(e); }
+}
+(function(){
+  const raw=localStorage.getItem('gestock_user');
+  if(raw){ try{ currentUser=JSON.parse(raw); }catch(e){ localStorage.removeItem('gestock_user'); } }
+  initAlertes();
+})();
+window.addEventListener('scroll',function(){
+  const b=document.getElementById('btn-top');
+  if(b) b.classList.toggle('visible',window.scrollY>300);
+});
+</script>
+
+<button id="btn-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Retour en haut">↑</button>
+</body>
+</html>

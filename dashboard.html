@@ -155,6 +155,7 @@ tr:hover td{background:#f8f9fb}
 /* ─── DASHBOARD ─────────────────────────────────────────────────────── */
 .db-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:20px}
 .db-kpi{background:#fff;border-radius:10px;border:1px solid #e0e7ef;padding:18px 20px;display:flex;flex-direction:column;gap:4px}
+.db-kpi-lien{text-decoration:none;border-color:#1a3a5c}.db-kpi-lien:hover{background:#f0f4fa}
 .db-kpi-icon{font-size:22px;margin-bottom:4px}
 .db-kpi-val{font-size:28px;font-weight:700;color:#1a3a5c;line-height:1}
 .db-kpi-lbl{font-size:12px;color:#888;font-weight:500}
@@ -314,83 +315,13 @@ tr:hover td{background:#f8f9fb}
 <a href="fontaines.html">💧 Fontaines</a>
   <a href="papeterie.html">📄 Papeterie</a>
   <a href="fiches.html">📋 Fiches / Historique</a>
+  <a href="alertes.html">🔔 Alertes</a>
   <a href="dashboard.html" class="active">📊 Dashboard</a>
   <a href="parametres.html">⚙ Paramètres</a>
 </div>
 
-<!-- ONGLETS LOCAUX -->
-<div style="background:#fff;border-bottom:1px solid #e0e4ea;padding:0 20px;display:flex;gap:4px">
-  <button type="button" id="btn-tab-alertes" onclick="switchLocalTab('alertes')"
-    style="padding:10px 18px;border:none;border-bottom:3px solid #1a3a5c;background:none;font-size:12px;font-weight:700;color:#1a3a5c;cursor:pointer">🔔 Alertes</button>
-  <button type="button" id="btn-tab-dashboard" onclick="switchLocalTab('dashboard')"
-    style="padding:10px 18px;border:none;border-bottom:3px solid transparent;background:none;font-size:12px;font-weight:600;color:#666;cursor:pointer">📊 Dashboard</button>
-</div>
-
 <div style="padding:16px 20px">
-<div id="local-tab-alertes" style="display:block">
-
-  <!-- ATTENTES -->
-  <div class="card" id="card-attentes">
-    <h3>⏳ EPI en attente — stock reconstitué</h3>
-    <div style="font-size:11px;color:#555;margin-bottom:10px">Articles commandés lors d'une dotation mais non disponibles au moment de l'attribution. Le stock est maintenant suffisant pour les envoyer.</div>
-    <div id="attentes-list"><div class="empty">✓ Aucun article en attente de livraison</div></div>
-  </div>
-
-  <div class="card" id="card-pe-alertes">
-    <h3>🎓 Fins de période d'essai — Pack Complément à envoyer</h3>
-    <div id="pe-alertes-list"><div class="empty">Aucune alerte période d'essai</div></div>
-  </div>
-
-  <div class="card" id="card-fin-contrat">
-    <h3>📅 Fins de contrat — matériel à récupérer</h3>
-    <div style="font-size:11px;color:#555;margin-bottom:10px">Collaborateurs en CDD, alternance, stage ou intérim, alertés le jour de la fin de contrat. En cas de prolongation, modifiez la date.</div>
-    <div id="fin-contrat-list"><div class="empty">✓ Aucune fin de contrat à traiter</div></div>
-  </div>
-
-  <div class="card">
-    <h3>🦺 EPI — articles en alerte stock bas</h3>
-    <div id="alertes-list"></div>
-  </div>
-
-  <div class="card" id="card-pap-alertes">
-    <h3>📄 Papeterie — stock bas</h3>
-    <div id="pap-alertes-list"><div class="empty">✓ Aucune alerte papeterie</div></div>
-  </div>
-
-  <div class="card" id="card-mail-alerte">
-    <h3>📧 Récapitulatif commande — EPI &amp; Papeterie</h3>
-    <div style="margin-bottom:8px;font-size:11px;color:#555" id="mail-to-preview"></div>
-    <div id="mail-body-preview" class="mail-preview"></div>
-    <div class="btn-row" style="margin-top:10px">
-      <div style="display:flex;flex-direction:column;gap:10px">
-        <div style="background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:12px 16px">
-          <div style="font-weight:700;color:#856404;margin-bottom:6px">🚨 Mail RUPTURES uniquement</div>
-          <div style="font-size:11px;color:#856404;margin-bottom:8px">Uniquement les articles à 0 en stock</div>
-          <div style="display:flex;gap:8px">
-            <button class="btn primary" style="background:#c0392b" onclick="ouvrirMailAlerte('ruptures')">📧 Ouvrir Outlook</button>
-            <button class="btn" onclick="copierMailAlerte('ruptures')">Copier texte</button>
-          </div>
-        </div>
-        <div style="background:#e8f4f8;border:1px solid #0369a1;border-radius:8px;padding:12px 16px">
-          <div style="font-weight:700;color:#1a3a5c;margin-bottom:6px">📦 Mail COMPLET (ruptures + stock bas)</div>
-          <div style="font-size:11px;color:#555;margin-bottom:8px">Tous les articles sous le seuil d'alerte</div>
-          <div style="display:flex;gap:8px">
-            <button class="btn primary" onclick="ouvrirMailAlerte('tout')">📧 Ouvrir Outlook</button>
-            <button class="btn" onclick="copierMailAlerte('tout')">Copier texte</button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div style="font-size:11px;color:#888;margin-top:6px">Le texte est copié automatiquement — faites <strong>Ctrl+V</strong> dans le corps du mail Outlook.</div>
-    <div id="mail-msg"></div>
-  </div>
-</div>
-
-<!-- CATALOGUE -->
-</div>
-
-
-<div id="local-tab-dashboard" style="display:none">
+<div id="local-tab-dashboard">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
     <h2 style="margin:0;color:#1a3a5c">📊 Tableau de bord</h2>
     <div style="display:flex;gap:8px;align-items:center">
@@ -430,7 +361,7 @@ tr:hover td{background:#f8f9fb}
   </div>
 
   <!-- Ligne 3 : tableaux -->
-  <div class="db-row3">
+  <div class="db-charts">
     <div class="db-chart-card">
       <h4>🏆 Top articles EPI attribués</h4>
       <table class="db-top-table" id="db-top-epi"></table>
@@ -438,10 +369,6 @@ tr:hover td{background:#f8f9fb}
     <div class="db-chart-card">
       <h4>🏢 Dotations par site</h4>
       <table class="db-top-table" id="db-top-sites"></table>
-    </div>
-    <div class="db-chart-card">
-      <h4>⚠️ Stock EPI sous seuil</h4>
-      <table class="db-top-table" id="db-alertes-epi"></table>
     </div>
   </div>
 
@@ -557,76 +484,16 @@ Pôle Facilities — Domofrance</textarea>
 <script src="auteur.js"></script>
 <script src="common.js?v=7"></script>
 <script src="motdepasse.js"></script>
+<script src="catalogue.js"></script>
+<script src="echeances.js"></script>
+<script src="alertes.js"></script>
 <script>
 // ─── ÉTAT LOCAL ───────────────────────────────────────────────────────────────
 let _dbCharts = {};
-let mobCache = {tel:[], tab:[], badge:[], vae:[]};
+let mobCache = {tel:[], tab:[], badge:[]};
+let _erreursAlertes = [];   // données d'alerte non chargées
 
-// ─── CATALOGUE EPI ────────────────────────────────────────────────────────────
-const CATALOGUE=[
- {ref:'658200',img:'images/epi/658200.jpg',nom:'Gilet Jaune',cat:'Vêtements HV',tailles:['S','M','L','XL','2XL','3XL'],fab:'Groupe RG',prix:1.88},
- {ref:'658101',img:'images/epi/658101.jpg',nom:'Parka Chantier',cat:'Vêtements HV',tailles:['S','M','L','XL','2XL','3XL','4XL','5XL'],fab:'Groupe RG',prix:50.82},
- {ref:'03-024844',img:'images/epi/03-024844.jpg',nom:'Pantalon Homme Hiver',cat:'Vêtements',tailles:['36','38','40','42','44','46','48','50','52','54','56','58','60'],fab:'WK Designed To Work',prix:28.69},
- {ref:'03-024845',img:'images/epi/03-024845.jpg',nom:'Pantalon Femme Hiver',cat:'Vêtements',tailles:['36','38','40','42','44','46','48','50','52','54','56'],fab:'WK Designed To Work',prix:24.07},
- {ref:'03-024846',img:'images/epi/03-024846.jpg',nom:'Veste softshell',cat:'Vêtements',tailles:['M','L','XL','2XL','3XL','4XL','5XL'],fab:'WK Designed To Work',prix:32.89},
- {ref:'0TOPK677',img:'images/epi/0TOPK677.jpg',nom:'Parka Kariban',cat:'Vêtements',tailles:['XS','S','M','L','XL','2XL','3XL','4XL'],fab:'Top Tex',prix:31.53},
- {ref:'03-017207',img:'images/epi/03-017207.jpg',nom:'Bodywarmer',cat:'Vêtements',tailles:['M','L','XL','2XL','3XL','4XL','5XL'],fab:'Top Tex',prix:25.93},
- {ref:'03-016334',img:'images/epi/03-016334.jpg',nom:'Sweat-shirt',cat:'Vêtements',tailles:['XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL'],fab:'Top Tex',prix:12.94},
- {ref:'03-006208',img:'images/epi/03-006208.jpg',nom:'T-shirt',cat:'Vêtements',tailles:['XS','S','M','L','XL','2XL','3XL','4XL','5XL'],fab:'Top Tex',prix:3.32},
- {ref:'0TOPRU599MCMAR',img:'images/epi/0TOPRU599MCMAR.jpg',nom:'Polo',cat:'Vêtements',tailles:['XS','S','M','L','XL','2XL','3XL','4XL','5XL'],fab:'Top Tex',prix:10.85},
- {ref:'03-023219',img:'images/epi/03-023219.jpg',nom:'Sweat femme',cat:'Vêtements',tailles:['XS','S','M','L','XL','2XL'],fab:'Top Tex',prix:13.93},
- {ref:'03-022637',img:'images/epi/03-022637.jpg',nom:'Pantalon Femme été',cat:'Vêtements',tailles:['34','36','38','40','42','44','46','48','50','52'],fab:'Blaklader',prix:80.00},
- {ref:'03-023538',img:'images/epi/03-023538.jpg',nom:'Pantalon Homme été',cat:'Vêtements',tailles:['36','38','40','42','44','46','48','50','52','54','56','58','60'],fab:'Blaklader',prix:80.00},
- {ref:'643100',img:'images/epi/643100.jpg',nom:'Ensemble pluie Robson 2 Vert',cat:'Vêtements',tailles:['S','M','L','XL','2XL','3XL'],fab:'Ergos',prix:22.88},
- {ref:'PONCHO01',nom:'Poncho de pluie',cat:'Vêtements',tailles:['Unique'],fab:'',prix:0},
- {ref:'04-000537',img:'images/epi/04-000537.jpg',nom:'Semelles TechniGel',cat:'Chaussures',tailles:['36/37','38/39','40/41','42/43','44/45','46/47'],fab:'Groupe JLF',prix:8.77},
- {ref:'610025',img:'images/epi/610025.jpg',nom:'Semelles Fresh Cut Maxi',cat:'Chaussures',tailles:['Unique'],fab:'Groupe RG',prix:4.15},
- {ref:'0EN412802',img:'images/epi/0EN412802.jpg',nom:'Lampe frontale Vision HD+',cat:'Hygiène & Sécurité',tailles:['Unique'],fab:'Energizer',prix:22.35},
- {ref:'GTS-FORESTIER',nom:'Gants Forestiers 2SA5',cat:'Gants',tailles:['8','9','11'],fab:'SIP',prix:0},
- {ref:'POWERFLEX80600',nom:'Gants Powerflex 80600',cat:'Gants',tailles:['7','8','9','10','11'],fab:'Ansell',prix:0},
- {ref:'0AN63864',nom:'Gants Microflex 63-864',cat:'Gants',tailles:['6','7','8','9','10'],fab:'Ansell',prix:11.78},
- {ref:'CUIR-HYDRO-520',nom:'Gants cuir hydrofuge renforcé BUCH520',cat:'Gants',tailles:['8','9','10','11'],fab:'Delta Plus',prix:0},
- {ref:'0RIRGT350',img:'images/epi/0RIRGT350.jpg',nom:'Gants Tricoton Light RGT350',cat:'Gants',tailles:['Unique'],fab:'Honeywell',prix:0.96},
- {ref:'SURCHA-VISIT',nom:'Sur Chaussure Visiteur',cat:'Chaussures',tailles:['35/39','40/44','45/48'],fab:'',prix:37},
- {ref:'0TOP031MAR',img:'images/epi/0TOP031MAR.jpg',nom:'Bonnet KP031 Marine',cat:'Protection tête',tailles:['Unique'],fab:'Top Tex',prix:2.15},
- {ref:'01-001707',img:'images/epi/01-001707.jpg',nom:'Casquette KP124 Navy/White',cat:'Protection tête',tailles:['Unique'],fab:'Top Tex',prix:2.06},
- {ref:'CHARLOTTE01',nom:'Charlotte protection usage unique',cat:'Protection tête',tailles:['Unique'],fab:'',prix:0},
- {ref:'07-000592',img:'images/epi/07-000592.jpg',nom:'Sac à dos Multisport',cat:'Hygiène & Sécurité',tailles:['Unique'],fab:'Top Tex',prix:23.60},
- {ref:'750003BT',img:'images/epi/750003BT.jpg',nom:'Couvre-chaussures antidérapants PP',cat:'Chaussures',tailles:['Unique'],fab:'Groupe RG',prix:0.2684},
- {ref:'0MICWH15S00111',img:'images/epi/0MICWH15S00111.jpg',nom:'Combinaison protection SMS Blanc',cat:'Vêtements',tailles:['M','L','XL','2XL','3XL','4XL'],fab:'Ansell Comasec',prix:2.88},
- {ref:'544303',img:'images/epi/544303.jpg',catalogOnly:true,nom:'Chaussures Denver 2 S1PS SR FO',cat:'Chaussures',tailles:['35','36','37','38','39','40','41','42','43','44','45','46','47'],fab:'Groupe RG',prix:50.79},
- {ref:'544302',img:'images/epi/544302.jpg',catalogOnly:true,nom:'Chaussures Dallas 2 S1PS SR FO',cat:'Chaussures',tailles:['35','36','37','38','39','40','41','42','43','44','45','46','47'],fab:'Groupe RG',prix:47.50},
- {ref:'544225',img:'images/epi/544225.jpg',nom:'Chaussures Hautes',cat:'Chaussures',tailles:['36','37','38','39','40','41','42','43','44','45','46','47'],fab:'Groupe RG',prix:64.93},
- {ref:'544224',img:'images/epi/544224.jpg',nom:'Chaussures Basses',cat:'Chaussures',tailles:['36','37','38','39','40','41','42','43','44','45','46','47'],fab:'Groupe RG',prix:61.20},
- {ref:'544229',img:'images/epi/544229.jpg',catalogOnly:true,nom:'Chaussures Zeus 2 ESD S3S',cat:'Chaussures',tailles:['36','37','38','39','40','41','42','43','44','45','46','47'],fab:'Groupe RG',prix:null},
- {ref:'586072',img:'images/epi/586072.jpg',nom:'Bottes fourrées Bergen S3',cat:'Chaussures',tailles:['38','39','40','41','42','43','44','45','46','47'],fab:'Groupe RG',prix:55.27},
- {ref:'582001A',img:'images/epi/582001A.jpg',catalogOnly:true,nom:'Bottes sécurité Oslo 2 S3 CI SRC',cat:'Chaussures',tailles:['38','39','40','41','42','43','44','45','46','47'],fab:'Groupe RG',prix:45.80},
- {ref:'608020',img:'images/epi/608020.jpg',nom:'Bottes pluie Bronze2 S5',cat:'Chaussures',tailles:['36','37','38','39','40','41','42','43','44','45','46','47'],fab:'Delta Plus',prix:15.12},
- {ref:'04-004648',img:'images/epi/04-004648.jpg',catalogOnly:true,nom:'Chaussures basses Belina 6726 Noir/Rose',cat:'Chaussures',tailles:['35','36','37','38','39','40','41','42'],fab:'Parade',prix:44.23},
- {ref:'04-007696',img:'images/epi/04-007696.jpg',catalogOnly:true,nom:'Chaussures hautes Briana 2735 S3S Noire',cat:'Chaussures',tailles:['35','36','37','38','39','40','41','42'],fab:'Parade',prix:59.95},
- {ref:'357001',img:'images/epi/357001.jpg',nom:'Gants fleur bovin naturel',cat:'Gants',tailles:['8','9','10','11'],fab:'Groupe RG',prix:3.15},
- {ref:'398201',img:'images/epi/398201.jpg',nom:'Gants anticoupure Kev/acier latex crêpé',cat:'Gants',tailles:['8','9','10','11','12'],fab:'Groupe RG',prix:6.27},
- {ref:'398308',img:'images/epi/398308.jpg',nom:'Gants anticoupure HPPE J18 mousse nitrile',cat:'Gants',tailles:['6','7','8','9','10','11'],fab:'Groupe RG',prix:4.68},
- {ref:'398500',img:'images/epi/398500.jpg',nom:'Gants RGO2 gris',cat:'Gants',tailles:['6','7','8','9','10','11'],fab:'Groupe RG',prix:3.27},
- {ref:'425003',img:'images/epi/425003.jpg',nom:'Gants Ultranitril 492 Vert',cat:'Gants',tailles:['7','8','9','10','11'],fab:'MAPA',prix:1.68},
- {ref:'490001',img:'images/epi/490001.jpg',nom:'Gants isolants électriciens CL.00',cat:'Gants',tailles:['6','8','9','10','11'],fab:'Sibille Factory',prix:18.84},
- {ref:'02-000651',img:'images/epi/02-000651.jpg',nom:'Gants Maxiflex Endurance 42-847 Noir',cat:'Gants',tailles:['6','7','8','9','10','11'],fab:'Difac',prix:4.91},
- {ref:'02-000653',img:'images/epi/02-000653.jpg',nom:'Gants anticoupure 2XD3 Rouge/Noir',cat:'Gants',tailles:['8','9','10','11','12'],fab:'Sioen',prix:25.37},
- {ref:'02-001648',img:'images/epi/02-001648.jpg',nom:'Gants usage unique 6110PF EBT Vert (bte 100)',cat:'Gants',tailles:['7','8','9','10','11'],fab:'Showa',prix:8.77},
- {ref:'365001E',img:'images/epi/365001E.jpg',nom:'Gants fleur hydro paille élastique',cat:'Gants',tailles:['9','11'],fab:'Groupe RG',prix:5.80},
- {ref:'240009',img:'images/epi/240009.jpg',nom:'Casque EVO 2 avec porte-badge',cat:'Casques',tailles:['Unique'],fab:'JSP',prix:9.96},
- {ref:'01-002199',img:'images/epi/01-002199.jpg',nom:'Casque EVO2 ventilé Blanc',cat:'Casques',tailles:['Unique'],fab:'JSP',prix:4.52},
- {ref:'0BOSPHERPI',img:'images/epi/0BOSPHERPI.jpg',nom:'Écran facial Sphère PC incolore',cat:'Casques',tailles:['Unique'],fab:'Bollé',prix:15.49},
- {ref:'0DMoyen format720',nom:'Arceau antibruit Percap 5720',cat:'Protection auditive',tailles:['Unique'],fab:'Honeywell',prix:3.41},
- {ref:'292010',img:'images/epi/292010.jpg',nom:'Casque antibruit Optime III H540A',cat:'Protection auditive',tailles:['Unique'],fab:'3M',prix:20.60},
- {ref:'110001',img:'images/epi/110001.jpg',nom:'Lunettes Rafale incolore AR',cat:'Lunettes',tailles:['Unique'],fab:'Groupe RG',prix:3.78},
- {ref:'110007',img:'images/epi/110007.jpg',nom:'Lunettes Rafale gris solaire AR',cat:'Lunettes',tailles:['Unique'],fab:'Groupe RG',prix:4.46},
- {ref:'157131',img:'images/epi/157131.jpg',nom:'Lunette-masque Ultrasonic PC incolore',cat:'Lunettes',tailles:['Unique'],fab:'Uvex Heckel',prix:10.27},
- {ref:'190901',img:'images/epi/190901.jpg',nom:'Masque jetable FFP1 NR D Classics (ctn 240)',cat:'Masques',tailles:['Unique'],fab:'Moldex',prix:2.06},
- {ref:'MASQUE-FFP2',nom:'Masque FFP2',cat:'Masques',tailles:['Unique'],fab:'',prix:0},
- {ref:'01-006820',img:'images/epi/01-006820.jpg',nom:'Masques chirurgicaux IIR (bte 50)',cat:'Masques',tailles:['Unique'],fab:'GCE Lighting',prix:3.34},
- {ref:'0MOL5230',img:'images/epi/0MOL5230.jpg',nom:'Demi-masque Compact Mask FFA2P3',cat:'Masques',tailles:['Unique'],fab:'Moldex',prix:25.79},
-];
+
 const CATS=[...new Set(CATALOGUE.map(c=>c.cat))].sort();
 
 // ─── SYNC / LOAD ─────────────────────────────────────────────────────────────
@@ -639,521 +506,15 @@ function setSyncStatus(state, label){
   if(lbl) lbl.textContent = label;
 }
 
-// ─── FONCTIONS STUBS ─────────────────────────────────────────────────────────
-function getStock(ref, taille){
-  const k = ref+'__'+(taille||'Unique');
-  return stockCache[k] || {qte:0, seuil:0, attribues:0};
-}
-let collabsCache = [];
-
-async function loadCollabs(){
-  try{const arr=await readData('collaborateurs');collabsCache=arr||[];}
-  catch(e){collabsCache=[];}
-}
-async function saveCollabs(){await writeData('collaborateurs',collabsCache);}
-
-function addCollab(nom,prenom,matricule,site,dateEmbauche){
-  const existing=collabsCache.findIndex(c=>c.nom===nom&&c.prenom===prenom&&c.matricule===matricule);
-  if(existing>=0){
-    // Déjà enregistré — on ne réinitialise pas le compteur de période d'essai
-    return;
-  }
-  const entry={id:Date.now().toString(36)+Math.random().toString(36).slice(2),nom,prenom,matricule,site,date_embauche:dateEmbauche,complement_envoye:false,date_complement:null};
-  collabsCache.unshift(entry);
-  saveCollabs();
-}
-
-function ouvrirDotationComplement(id){
-  const co = collabsCache.find(c=>c.id===id);
-  if(!co){ alert('Collaborateur introuvable.'); return; }
-  const prefill = {
-    nom: co.nom, prenom: co.prenom, matricule: co.matricule||'', site: co.site||'',
-    motif: 'Complément — après période d\'essai (3 mois)',
-    applyPack: 'complement', collabId: co.id
-  };
-  localStorage.setItem('gestock_dotation_prefill', JSON.stringify(prefill));
-  window.location.href = 'epi.html';
-}
-
-async function annulerPE(id, btnEl){
-  if(btnEl){ if(btnEl.dataset.processing==='1')return; btnEl.dataset.processing='1'; btnEl.disabled=true; }
-  try{
-    const idx=collabsCache.findIndex(c=>c.id===id);
-    if(idx<0){ alert('Collaborateur introuvable.'); return; }
-    const co=collabsCache[idx];
-    const motif=prompt('Annuler l\'alerte fin de période d\'essai de '+co.prenom+' '+co.nom+' ?\n\nMotif (facultatif) :','Départ du collaborateur');
-    if(motif===null) return; // fenêtre fermée : rien ne change
-    co.pe_annule=true;
-    co.date_annulation_pe=new Date().toISOString().slice(0,10);
-    co.motif_annulation_pe=(motif||'').trim();
-    await saveCollabs();
-    renderPEAlertes();
-    updateAlerteBadge();
-  }catch(e){
-    console.error('annulerPE:', e);
-    alert('Erreur : '+e.message);
-  }finally{
-    if(btnEl){btnEl.dataset.processing='0';btnEl.disabled=false;}
-  }
-}
-
-async function marquerComplementEnvoye(id, btnEl){
-  // Garde-fou anti double-clic / double-traitement
-  if(btnEl){ if(btnEl.dataset.processing==='1')return; btnEl.dataset.processing='1'; btnEl.disabled=true; }
-  try{
-    const idx=collabsCache.findIndex(c=>c.id===id);
-    if(idx<0){ alert('Collaborateur introuvable.'); return; }
-    if(collabsCache[idx].complement_envoye){ alert('Ce complément a déjà été marqué comme envoyé.'); return; }
-    collabsCache[idx].complement_envoye=true;
-    collabsCache[idx].date_complement=new Date().toISOString().slice(0,10);
-    await saveCollabs();
-    renderPEAlertes();
-    alert('✓ Complément marqué comme envoyé.');
-  }catch(e){
-    console.error('marquerComplementEnvoye:', e);
-    alert('Erreur : '+e.message);
-  }finally{
-    if(btnEl){btnEl.dataset.processing='0';btnEl.disabled=false;}
-  }
-}
-
-function updateAlerteBadge(){
-  // Badge d'alerte géré sur Dashboard — pas d'affichage dans epi.html
-}
-
-function getAlertes(){
-  const out=[];
-  CATALOGUE.forEach(art=>art.tailles.forEach(t=>{
-    const s=getStock(art.ref,t);
-    if(s.qte<=s.seuil)out.push({ref:art.ref,nom:art.nom,cat:art.cat,taille:t,qte:s.qte,seuil:s.seuil});
-  }));
-  return out;
-}
-
-function getPEAlertes(){
-  const today=new Date();today.setHours(0,0,0,0);
-  return collabsCache.filter(co=>{
-    if(co.complement_envoye||co.pe_annule)return false;
-    if(!co.date_embauche)return false;
-    const embauche=new Date(co.date_embauche);
-    const finPE=new Date(embauche);finPE.setMonth(finPE.getMonth()+3);finPE.setHours(0,0,0,0);
-    return finPE<=today;
-  });
-}
-
-function getToutesPE(){
-  return collabsCache.filter(co=>!co.complement_envoye && !co.pe_annule && co.date_embauche);
-}
-
-function renderPEAlertes(){
-  const toutes = getToutesPE();
-  const today=new Date();today.setHours(0,0,0,0);
-  const el=document.getElementById('pe-alertes-list');if(!el)return;
-  if(!toutes.length){el.innerHTML='<div class="empty">Aucune fin de période d\'essai en attente</div>';return;}
-  el.innerHTML=toutes.map(co=>{
-    const embauche=new Date(co.date_embauche);
-    const finPE=new Date(embauche);finPE.setMonth(finPE.getMonth()+3);finPE.setHours(0,0,0,0);
-    const pret = finPE<=today;
-    const joursDepuis=Math.floor((today-finPE)/(1000*60*60*24));
-    const urgent=pret&&joursDepuis>7;
-    const dateStr=finPE.toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});
-    return `<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 14px;background:${pret?'#f0fff4':'#f8f9fb'};border:1px solid ${pret?(urgent?'#c53030':'#9ae6b4'):'#dde'};border-radius:6px;margin-bottom:8px">
-      <div style="font-size:18px;flex-shrink:0;margin-top:2px">${pret?(urgent?'🔴':'🟢'):'⏳'}</div>
-      <div style="flex:1">
-        <div style="font-weight:600;font-size:12px">${co.prenom} ${co.nom} ${co.matricule?'('+co.matricule+')':''}</div>
-        <div style="font-size:11px;color:#555;margin-top:2px">Site : ${co.site||'—'} · Embauché le ${new Date(co.date_embauche).toLocaleDateString('fr-FR')} · Fin PE : ${dateStr}</div>
-        ${pret
-          ? `<div style="font-size:11px;color:${urgent?'#c53030':'#276749'};font-weight:600;margin-top:4px">${urgent?'🔴 En retard de '+joursDepuis+' jour'+(joursDepuis>1?'s':''):'✅ Prêt à envoyer'}</div>`
-          : `<div style="font-size:11px;color:#c05621;margin-top:4px">Encore en période d'essai — actif le ${dateStr}</div>`
-        }
-      </div>
-      <div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0">
-        ${pret?`<button class="btn primary small" onclick="ouvrirDotationComplement('${co.id}')">📋 Ouvrir la dotation</button>
-        <button class="btn success small" onclick="marquerComplementEnvoye('${co.id}',this)">✓ Complément envoyé</button>`:''}
-        <button class="btn small" style="background:#fff;color:#c53030;border:1px solid #c53030" onclick="annulerPE('${co.id}',this)">✕ Annuler</button>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-
-// ─── FINS DE CONTRAT (CDD, alternance, stage, intérim) ───────────────────────
-const FIN_CONTRAT_PREAVIS_JOURS = 0; // alerte le jour de la fin de contrat
-const CONTRATS_DETERMINES = ['CDD','Alternance','Stage','Intérim'];
-
-function _normTok(s){
-  return (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean).sort().join(' ');
-}
-function _joursAvantFin(co){
-  const today=new Date();today.setHours(0,0,0,0);
-  return Math.round((new Date(co.date_fin_contrat+'T00:00:00')-today)/86400000);
-}
-function getFinContratSuivis(){
-  return collabsCache.filter(co=>co.date_fin_contrat && !co.fin_contrat_traitee && CONTRATS_DETERMINES.includes(co.type_contrat));
-}
-function getFinContratAlertes(){
-  return getFinContratSuivis().filter(co=>_joursAvantFin(co)<=FIN_CONTRAT_PREAVIS_JOURS);
-}
-// Matériel actuellement attribué au collaborateur (mobiles, tablettes, badges, VAE)
-function materielDe(co){
-  const key=_normTok((co.prenom||'')+' '+(co.nom||''));
-  const mine=x=>codeStatut(x.statut)==='attribue' && _normTok(x.collaborateur)===key;
-  const out=[];
-  (mobCache.tel||[]).filter(mine).forEach(x=>out.push('📱 '+((x.marque||'')+' '+(x.modele||'')).trim()+(x.imei?' — IMEI '+x.imei:'')));
-  (mobCache.tab||[]).filter(mine).forEach(x=>out.push('📟 '+((x.marque||'')+' '+(x.modele||'')).trim()+(x.imei?' — IMEI '+x.imei:'')));
-  (mobCache.badge||[]).filter(mine).forEach(x=>out.push('🪪 Badge '+(x.numero||'')));
-  (mobCache.vae||[]).filter(mine).forEach(x=>out.push('🚲 VAE '+(x.numero_serie||x.numero||'')));
-  return out;
-}
-async function _majCollab(id, fn){
-  const arr = await readData('collaborateurs') || [];
-  const i = arr.findIndex(c=>c.id===id);
-  if(i<0) throw new Error('Collaborateur introuvable.');
-  fn(arr[i]);
-  await writeData('collaborateurs', arr);
-  collabsCache = arr;
-}
-async function prolongerContrat(id, btnEl){
-  const v = (document.getElementById('fc-date-'+id)||{}).value;
-  if(!v){ alert('Indiquez la nouvelle date de fin de contrat.'); return; }
-  if(btnEl){ btnEl.disabled=true; }
-  try{
-    await _majCollab(id, c=>{ c.date_fin_contrat=v; c.fin_contrat_traitee=false; });
-    renderFinContratAlertes(); updateAlerteBadge();
-  }catch(e){ alert('Erreur : '+e.message); }
-  finally{ if(btnEl) btnEl.disabled=false; }
-}
-async function contratPasseCDI(id){
-  if(!confirm('Passer ce collaborateur en CDI ? L\'alerte de fin de contrat sera supprimée.')) return;
-  try{
-    await _majCollab(id, c=>{ c.type_contrat='CDI'; c.date_fin_contrat=null; c.fin_contrat_traitee=false; });
-    renderFinContratAlertes(); updateAlerteBadge();
-  }catch(e){ alert('Erreur : '+e.message); }
-}
-async function finContratTraitee(id){
-  if(!confirm('Confirmer que le contrat est terminé et le matériel restitué ? L\'alerte sera retirée.')) return;
-  try{
-    await _majCollab(id, c=>{ c.fin_contrat_traitee=true; c.date_fin_traitee=new Date().toISOString().slice(0,10); });
-    renderFinContratAlertes(); updateAlerteBadge();
-  }catch(e){ alert('Erreur : '+e.message); }
-}
-async function mailRestitutionResponsable(id, btnEl){
-  const co = collabsCache.find(c=>c.id===id);
-  if(!co){ alert('Collaborateur introuvable.'); return; }
-  const mat = materielDe(co);
-  if(!mat.length){ alert('Aucun matériel (téléphone, tablette, badge, VAE) n\'est attribué à '+co.prenom+' '+co.nom+' : rien à demander.'); return; }
-  const cfg = loadConfig();
-  const fin = new Date(co.date_fin_contrat+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
-  const passe = _joursAvantFin(co) < 0;
-  const corps = 'Bonjour,\n\n'
-    + 'Le contrat ('+co.type_contrat+') de '+co.prenom+' '+co.nom+(co.site?' ('+co.site+')':'')+(passe?' s\'est terminé le ':' prend fin le ')+fin+'.\n\n'
-    + 'Merci de bien vouloir lui demander de restituer, '+(passe?'dans les meilleurs délais':'au plus tard à cette date')+', le matériel suivant attribué par le Pôle Facilities :\n\n'
-    + mat.map(m=>{
-        const lib=m.replace(/^\S+\s/,'');
-        const appareil=m.startsWith('📱')||m.startsWith('📟');
-        const nature=m.startsWith('📱')?'Téléphone ':m.startsWith('📟')?'Tablette ':'';
-        return '  - '+nature+lib+(appareil?' :\n        • l\'appareil\n        • sa boîte\n        • le câble de charge':'');
-      }).join('\n')
-    + '\n\nMerci de nous remettre l\'ensemble afin que nous établissions le bon de restitution.\n\n'
-    + (cfg.signature||'Cordialement,\nPôle Facilities — Domofrance');
-  try{
-    await navigator.clipboard.writeText(corps);
-    if(btnEl){ const t=btnEl.textContent; btnEl.textContent='✓ Copié — collez dans le mail'; setTimeout(()=>{btnEl.textContent=t;},3000); }
-  }catch(e){
-    prompt('Copiez le texte du mail (Ctrl+C) :', corps);
-  }
-}
-function ouvrirRestitutionFinContrat(id){
-  const co = collabsCache.find(c=>c.id===id);
-  if(!co){ alert('Collaborateur introuvable.'); return; }
-  localStorage.setItem('gestock_dotation_prefill', JSON.stringify({
-    nom:co.nom, prenom:co.prenom, matricule:co.matricule||'', site:co.site||'',
-    motif:'Fin de contrat ('+(co.type_contrat||'')+')', type:'restitution'
-  }));
-  window.location.href='epi.html';
-}
-function renderFinContratAlertes(){
-  const el=document.getElementById('fin-contrat-list'); if(!el) return;
-  const suivis=getFinContratSuivis();
-  const alertes=getFinContratAlertes().sort((a,b)=>a.date_fin_contrat.localeCompare(b.date_fin_contrat));
-  const card=document.getElementById('card-fin-contrat');
-  if(card) card.style.borderColor = alertes.length?'#c05621':'';
-  const reste=suivis.length-alertes.length;
-  const pied = reste>0 ? `<div style="font-size:11px;color:#777;margin-top:6px">${reste} autre${reste>1?'s':''} contrat${reste>1?'s':''} à durée déterminée suivi${reste>1?'s':''}, alerte le jour de la fin de contrat.</div>` : '';
-  if(!alertes.length){ el.innerHTML='<div class="empty">✓ Aucune fin de contrat à traiter</div>'+pied; return; }
-  el.innerHTML = alertes.map(co=>{
-    const j=_joursAvantFin(co);
-    const fin=new Date(co.date_fin_contrat+'T12:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});
-    const depasse=j<0, urgent=j<=7;
-    const etat = depasse ? `🔴 Contrat terminé depuis ${-j} jour${-j>1?'s':''}` : j===0 ? '🔴 Le contrat se termine aujourd\'hui' : `${urgent?'🟠':'⏳'} Fin dans ${j} jour${j>1?'s':''}`;
-    const mat=materielDe(co);
-    return `<div style="padding:10px 14px;background:${depasse?'#fff5f5':'#fffaf0'};border:1px solid ${depasse?'#c53030':'#f6ad55'};border-radius:6px;margin-bottom:8px">
-      <div style="display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap">
-        <div style="flex:1;min-width:220px">
-          <div style="font-weight:600;font-size:12px">${co.prenom||''} ${co.nom||''} ${co.matricule?'('+co.matricule+')':''} <span class="badge yellow" style="margin-left:4px">${co.type_contrat}</span></div>
-          <div style="font-size:11px;color:#555;margin-top:2px">Site : ${co.site||'—'} · Fin de contrat : <strong>${fin}</strong></div>
-          <div style="font-size:11px;font-weight:600;color:${depasse?'#c53030':'#c05621'};margin-top:4px">${etat}</div>
-          <div style="font-size:11px;color:#444;margin-top:6px"><strong>Matériel à récupérer :</strong>${mat.length?'<ul style="margin:3px 0 0 16px">'+mat.map(m=>'<li>'+m+'</li>').join('')+'</ul>':' aucun téléphone, tablette, badge ou VAE attribué.'}</div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;min-width:200px">
-          <div style="display:flex;gap:4px"><input type="date" id="fc-date-${co.id}" value="${co.date_fin_contrat}" style="flex:1;font-size:11px;padding:4px"><button class="btn small" onclick="prolongerContrat('${co.id}',this)" title="Contrat prolongé : enregistrer la nouvelle date">📅 Prolongé</button></div>
-          <button class="btn primary small" onclick="mailRestitutionResponsable('${co.id}',this)" title="Copie le texte du mail (liste du matériel) à coller dans votre message">✉️ Copier le mail au responsable</button>
-          <button class="btn primary small" onclick="ouvrirRestitutionFinContrat('${co.id}')">↩️ Ouvrir la restitution</button>
-          <button class="btn success small" onclick="finContratTraitee('${co.id}')">✓ Matériel restitué</button>
-          <button class="btn small" style="background:#fff;color:#1a3a5c;border:1px solid #1a3a5c" onclick="contratPasseCDI('${co.id}')">Passé en CDI</button>
-        </div>
-      </div>
-    </div>`;
-  }).join('') + pied;
-}
-
-let attentesCache = [];
-
-async function loadAttentes(){
-  try{ attentesCache = (await ghRead('data/attentes.json') || []).filter(a=>a.statut==='en_attente'); }
-  catch(e){ attentesCache = []; }
-}
-
-async function saveAttentes(){
-  // Relire pour ne pas écraser d'autres entrées (ex: déjà envoyées)
-  try{
-    const all = await ghRead('data/attentes.json') || [];
-    // Mettre à jour les entrées existantes du cache
-    attentesCache.forEach(a=>{
-      const idx = all.findIndex(x=>x.id===a.id);
-      if(idx>=0) all[idx]=a; else all.unshift(a);
-    });
-    await ghWrite('data/attentes.json', all);
-  }catch(e){ console.error('saveAttentes:', e); throw e; }
-}
-
-async function ajouterAttente(data){
-  const entry = {
-    ...data,
-    id: Date.now().toString(36)+Math.random().toString(36).slice(2),
-    statut: 'en_attente',
-    createdAt: new Date().toISOString()
-  };
-  attentesCache.unshift(entry);
-  // Écrire directement dans le fichier
-  try{
-    const all = await ghRead('data/attentes.json') || [];
-    all.unshift(entry);
-    await ghWrite('data/attentes.json', all);
-  }catch(e){ console.error('ajouterAttente:', e); throw e; }
-}
-
-async function marquerAttenteEnvoyee(id, btnEl){
-  // Garde-fou anti double-clic / double-traitement
-  if(btnEl){ if(btnEl.dataset.processing==='1')return; btnEl.dataset.processing='1'; btnEl.disabled=true; }
-  try{
-    const all = await ghRead('data/attentes.json') || [];
-    const idx = all.findIndex(x=>x.id===id);
-    if(idx<0){ alert('Attente introuvable.'); if(btnEl){btnEl.dataset.processing='0';btnEl.disabled=false;} return; }
-    const a = all[idx];
-    if(a.statut!=='en_attente'){ alert('Cette attente a déjà été traitée.'); if(btnEl){btnEl.dataset.processing='0';btnEl.disabled=false;} return; }
-
-    // 1. Déduire le stock de la quantité envoyée
-    const stockObj = await readObj('stock');
-    const k = a.ref+'__'+a.taille;
-    const existing = stockObj[k] || {qte:0, seuil:2, attribues:0};
-    const nouvelleQte = Math.max(0, (existing.qte||0) - a.qte);
-    stockObj[k] = {...existing, qte: nouvelleQte, attribues: (existing.attribues||0) + a.qte};
-    await writeData('stock', stockObj);
-    stockCache[k] = {...stockObj[k], ref:a.ref, taille:a.taille, id:k};
-
-    // 2. Créer le mouvement de dotation correspondant
-    const mouvements = await readData('mouvements') || [];
-    mouvements.unshift({
-      date: a.date,
-      type: 'dotation',
-      nom: a.nom,
-      prenom: a.prenom,
-      matricule: a.matricule||'',
-      site: a.site,
-      motif: 'Complément — article en attente envoyé',
-      designation: a.designation,
-      ref: a.ref,
-      taille: a.taille,
-      qte: a.qte,
-      id: 'attente-'+id,
-      par: auteurSaisie(),
-      createdAt: new Date().toISOString()
-    });
-    await writeData('mouvements', mouvements);
-
-    // 3. Marquer l'attente comme envoyée
-    all[idx].statut = 'envoye';
-    all[idx].date_envoi = new Date().toISOString().slice(0,10);
-    await ghWrite('data/attentes.json', all);
-
-    attentesCache = attentesCache.filter(x=>x.id!==id);
-    renderAttentesAlertes();
-    alert('✓ Envoi enregistré — stock déduit et mouvement ajouté à l\'historique.');
-  }catch(e){
-    console.error('marquerAttenteEnvoyee:', e);
-    alert('Erreur : '+e.message);
-  }finally{
-    if(btnEl){btnEl.dataset.processing='0';btnEl.disabled=false;}
-  }
-}
-
-async function annulerAttente(id, btnEl){
-  const a = attentesCache.find(x=>x.id===id);
-  const qui = a ? ((a.prenom||'')+' '+(a.nom||'')).trim() : 'ce collaborateur';
-  if(!confirm('Annuler cet article en attente pour '+qui+' ?\n\n(démission / départ du collaborateur — aucun mouvement de stock, l\'article sort simplement de la liste)')) return;
-  if(btnEl){ if(btnEl.dataset.processing==='1')return; btnEl.dataset.processing='1'; btnEl.disabled=true; }
-  try{
-    const all = await ghRead('data/attentes.json') || [];
-    const idx = all.findIndex(x=>x.id===id);
-    if(idx<0){ alert('Attente introuvable.'); return; }
-    if(all[idx].statut!=='en_attente'){ alert('Cette attente a déjà été traitée.'); return; }
-    all[idx].statut = 'annule';
-    all[idx].date_annulation = new Date().toISOString().slice(0,10);
-    all[idx].motif_annulation = 'Départ / démission du collaborateur';
-    await ghWrite('data/attentes.json', all);
-    attentesCache = attentesCache.filter(x=>x.id!==id);
-    renderAttentesAlertes();
-    if(typeof updateAlerteBadge==='function') updateAlerteBadge();
-  }catch(e){
-    console.error('annulerAttente:', e);
-    alert('Erreur : '+e.message);
-  }finally{
-    if(btnEl){btnEl.dataset.processing='0';btnEl.disabled=false;}
-  }
-}
-
-// Retourne les attentes dont le stock est désormais suffisant
-function getAttentesDisponibles(){
-  return attentesCache.filter(a=>{
-    if(a.statut!=='en_attente') return false;
-    const s = getStock(a.ref, a.taille);
-    return s.qte >= a.qte;
-  });
-}
-
-// Retourne toutes les attentes en cours (stock insuffisant ou suffisant)
-function getToutesAttentes(){
-  return attentesCache.filter(a=>a.statut==='en_attente');
-}
-
-function renderAttentesAlertes(){
-  const el = document.getElementById('attentes-list');
-  if(!el) return;
-  const toutes = getToutesAttentes();
-  const dispos = getAttentesDisponibles();
-  if(!toutes.length){
-    el.innerHTML='<div class="empty">✓ Aucun article en attente de livraison</div>';
-    document.getElementById('card-attentes').style.borderColor='';
-    return;
-  }
-  // Surligner la carte si des articles sont disponibles
-  document.getElementById('card-attentes').style.borderColor = dispos.length>0?'#276749':'';
-
-  el.innerHTML = toutes.map(a=>{
-    const s = getStock(a.ref, a.taille);
-    const stockOk = s.qte >= a.qte;
-    const dateStr = a.date ? new Date(a.date+'T12:00:00').toLocaleDateString('fr-FR') : '—';
-    const createdStr = new Date(a.createdAt).toLocaleDateString('fr-FR');
-    return `<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 14px;background:${stockOk?'#f0fff4':'#f8f9fb'};border:1px solid ${stockOk?'#9ae6b4':'#dde'};border-radius:6px;margin-bottom:8px">
-      <div style="font-size:18px;flex-shrink:0;margin-top:2px">${stockOk?'🟢':'⏳'}</div>
-      <div style="flex:1">
-        <div style="font-weight:600;font-size:12px">${a.designation||a.ref} — Taille ${a.taille} × ${a.qte}</div>
-        <div style="font-size:11px;color:#555;margin-top:2px">
-          👤 <strong>${a.prenom||''} ${a.nom||''}</strong>${a.matricule?' ('+a.matricule+')':''} — ${a.site||'—'}
-          &nbsp;·&nbsp; Dotation du ${dateStr}
-          &nbsp;·&nbsp; Mis en attente le ${createdStr}
-        </div>
-        ${stockOk
-          ? `<div style="font-size:11px;color:#276749;font-weight:600;margin-top:4px">✅ Stock disponible (${s.qte} en stock) — prêt à envoyer</div>`
-          : `<div style="font-size:11px;color:#c05621;margin-top:4px">Stock actuel : ${s.qte} / ${a.qte} nécessaire${s.qte>0?' — stock partiel':' — rupture'}</div>`
-        }
-      </div>
-      <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">${stockOk?`<button class="btn success small" onclick="marquerAttenteEnvoyee(\'${a.id}\',this)">✓ Envoyé</button>`:''}<button class="btn small" style="background:#fff;color:#c53030;border:1px solid #c53030" title="Collaborateur parti ou démissionnaire" onclick="annulerAttente(\'${a.id}\',this)">✕ Annulé</button></div>
-    </div>`;
-  }).join('');
-}
-
-function getPapeterieAlertes(){ return []; }
-function renderPapeterieAlertes(){}
-function updateAlerteBadge(){}
-
-// ─── ONGLETS LOCAUX ──────────────────────────────────────────────────────────
-function switchLocalTab(tab){
-  ['alertes','dashboard'].forEach(t => {
-    document.getElementById('local-tab-'+t).style.display = t===tab ? 'block' : 'none';
-    const btn = document.getElementById('btn-tab-'+t);
-    if(btn){
-      btn.style.borderBottomColor = t===tab ? '#1a3a5c' : 'transparent';
-      btn.style.color = t===tab ? '#1a3a5c' : '#666';
-      btn.style.fontWeight = t===tab ? '700' : '600';
-    }
-  });
-  if(tab==='alertes')   renderAlertes();
-  if(tab==='dashboard'){ renderDashboard(); if(document.getElementById('stock-stats')) renderStockStats(); }
-}
-
 // ─── DESTROY CHART HELPER ────────────────────────────────────────────────────
 function destroyChart(id){
   if(_dbCharts[id]){ _dbCharts[id].destroy(); delete _dbCharts[id]; }
 }
 
-// ─── ALERTES & STOCK STATS ───────────────────────────────────────────────────
-function renderStockStats(){
-  let total=0,bas=0,rupture=0,att=0;
-  Object.values(stockCache).forEach(s=>{
-    const qte=Number(s.qte)||0;
-    const seuil=Number(s.seuil)||0;
-    total+=qte;att+=Number(s.attribues)||0;
-    if(qte===0)rupture++;else if(qte<=seuil)bas++;
-  });
-  console.log('[renderStockStats] stockCache entries:',Object.keys(stockCache).length,'total:',total);
-  document.getElementById('stock-stats').innerHTML=`
-    <div class="stat"><div class="stat-n">${total}</div><div class="stat-l">Unités en stock</div></div>
-    <div class="stat"><div class="stat-n">${att}</div><div class="stat-l">Attribués</div></div>
-    <div class="stat"><div class="stat-n ${bas>0?'warn':''}">${bas}</div><div class="stat-l">Stock bas</div></div>
-    <div class="stat"><div class="stat-n ${rupture>0?'warn':''}">${rupture}</div><div class="stat-l">Ruptures</div></div>
-    <div class="stat"><div class="stat-n ok">${CATALOGUE.length}</div><div class="stat-l">Références</div></div>`;
-}
-
 function buildCatFilter(id,active,fn){
   document.getElementById(id).innerHTML=['Tous',...CATS].map(c=>`<button class="cat-btn ${active===c?'active':''}" onclick="${fn}('${c}',this)">${c}</button>`).join('');
 }
-function setStockCat(cat,btn){activeStockCat=cat;document.querySelectorAll('#cat-filter-stock .cat-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderStock();}
 function setCatCat(cat,btn){activeCatCat=cat;document.querySelectorAll('#cat-filter-cat .cat-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderCatalogue();}
-
-function renderStock(){
-  buildCatFilter('cat-filter-stock',activeStockCat,'setStockCat');
-  const q=(document.getElementById('stock-search')?.value||'').toLowerCase();
-  let rows='';
-  CATALOGUE.filter(a=>!a.catalogOnly).filter(a=>activeStockCat==='Tous'||a.cat===activeStockCat).filter(a=>!q||a.ref.toLowerCase().includes(q)||a.nom.toLowerCase().includes(q))
-    .forEach(art=>{
-      art.tailles.forEach(t=>{
-        const s=getStock(art.ref,t);
-        const rc=s.qte===0?'stock-zero':s.qte<=s.seuil?'stock-low':'';
-        rows+=`<tr class="${rc}"><td><code>${art.ref}</code></td><td title="${art.nom}" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${art.nom}</td><td><span class="badge blue">${art.cat}</span></td><td style="text-align:center">${t}</td><td style="text-align:center"><input type="number" min="0" value="${s.qte}" style="width:60px;text-align:center;${s.qte===0?'color:#c53030':s.qte<=s.seuil?'color:#92400e':''}" onchange="updateStockField('${art.ref}','${t}','qte',+this.value)"></td><td style="text-align:center"><input type="number" min="0" value="${s.seuil}" style="width:50px;text-align:center" onchange="updateStockField('${art.ref}','${t}','seuil',+this.value)"></td><td style="text-align:center;color:#666">${s.attribues||0}</td><td><button class="btn small success" onclick="entreeStock('${art.ref}','${t}')">+ Entrée</button></td></tr>`;
-      });
-    });
-  document.getElementById('stock-body').innerHTML=rows||'<tr><td colspan="8" class="empty">Aucun résultat</td></tr>';
-}
-
-let _saveTimer={};
-function updateStockField(ref,taille,field,val){
-  const s=getStock(ref,taille);s[field]=val;
-  const k=ref+'__'+taille;
-  clearTimeout(_saveTimer[k]);
-  _saveTimer[k]=setTimeout(()=>{saveStockRow(ref,taille,{[field]:val});updateAlerteBadge();renderStockStats();renderAttentesAlertes();},800);
-}
-
-function entreeStock(ref,taille){
-  const s=getStock(ref,taille);
-  const art=CATALOGUE.find(x=>x.ref===ref);
-  const v=prompt(`Entrée stock : ${art?art.nom:ref} — Taille ${taille}\nStock actuel : ${s.qte}\n\nQuantité reçue :`);
-  if(v===null||v==='')return;
-  const n=parseInt(v);
-  if(isNaN(n)||n<=0){alert('Quantité invalide');return}
-  saveStockRow(ref,taille,{qte:s.qte+n}).then(()=>{renderStockStats();renderStock();updateAlerteBadge();renderAttentesAlertes();});
-}
 
 // ─── HISTORIQUE EPI ───────────────────────────────────────────────────────────
 function renderHistorique(){
@@ -1192,148 +553,6 @@ function renderHistorique(){
     :'<tr><td colspan="7" class="empty">Aucun mouvement</td></tr>';
 }
 
-// ─── ALERTES EPI ─────────────────────────────────────────────────────────────
-function getAlertes(){
-  const out=[];
-  CATALOGUE.forEach(art=>art.tailles.forEach(t=>{
-    const s=getStock(art.ref,t);
-    if(s.qte<=s.seuil)out.push({ref:art.ref,nom:art.nom,cat:art.cat,taille:t,qte:s.qte,seuil:s.seuil});
-  }));
-  return out;
-}
-
-function renderAlertes(){
-  const alertes=getAlertes();
-  // Toujours afficher la carte mail (prévisualisation et envoi)
-  buildMailPreview(alertes);
-  document.getElementById('alertes-list').innerHTML=alertes.length
-    ?alertes.map(a=>`<div class="alert-item"><div style="font-size:16px">${a.qte===0?'🔴':'🟡'}</div><div style="flex:1"><div style="font-weight:600">${a.nom}</div><div style="font-size:11px;color:#666">Réf. ${a.ref} — Taille ${a.taille}</div></div><span class="badge ${a.qte===0?'red':'yellow'}">Stock: ${a.qte} / Seuil: ${a.seuil}</span></div>`).join('')
-    :'<div class="empty">✓ Aucune alerte EPI — tout le stock est au-dessus des seuils.</div>';
-  renderPapeterieAlertes();
-  renderAttentesAlertes();
-  renderPEAlertes();
-  renderFinContratAlertes();
-}
-
-function updateAlerteBadge(){
-  const n=getAlertes().length+getPEAlertes().length+getPapeterieAlertes().length+getAttentesDisponibles().length+getFinContratAlertes().length;
-  const btn=document.getElementById('btn-alertes');
-  if(!btn)return;
-  if(n>0){btn.setAttribute('data-count',n);btn.classList.add('alert-badge')}
-  else{btn.removeAttribute('data-count');btn.classList.remove('alert-badge')}
-}
-
-function buildMailPreview(alertesEpi, mode='tout'){
-  const cfg=loadConfig();
-  const date=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  const sign=cfg.signature||'Cordialement,\nPôle Facilities — Domofrance';
-  const intro=cfg.intro||'Bonjour,\n\nVeuillez trouver ci-dessous le récapitulatif des articles dont le stock est passé sous le seuil d\'alerte.';
-
-  const alertesPap = getPapeterieAlertes();
-  const hasEpi = alertesEpi&&alertesEpi.length>0;
-  const hasPap = alertesPap&&alertesPap.length>0;
-
-  if(!hasEpi&&!hasPap){
-    document.getElementById('mail-body-preview').textContent='✓ Aucune alerte EPI ni papeterie — aucun mail à envoyer pour le moment.';
-    document.getElementById('mail-to-preview').innerHTML='';
-    window._mailCorps='';
-    window._mailSujet=cfg.sujet||'ALERTE STOCK — Domofrance Pôle Facilities';
-    return;
-  }
-
-  const sujet = mode==='ruptures'
-    ? 'RUPTURES DE STOCK EPI — Domofrance Pôle Facilities'
-    : hasEpi&&hasPap
-      ? 'ALERTE STOCK EPI & PAPETERIE — Domofrance Pôle Facilities'
-      : hasEpi
-        ? (cfg.sujet||'ALERTE STOCK EPI — Domofrance Pôle Facilities')
-        : 'ALERTE STOCK PAPETERIE — Domofrance Pôle Facilities';
-
-  let corps = intro + '\n\n';
-
-  // ── Section EPI ──────────────────────────────────────────────────────────────
-  if(hasEpi){
-    const ruptures = alertesEpi.filter(a=>a.qte===0);
-    const stockBas = alertesEpi.filter(a=>a.qte>0);
-    corps+=`ÉQUIPEMENTS DE PROTECTION INDIVIDUELLE (EPI)\n${'─'.repeat(52)}\n`;
-
-    if(ruptures.length){
-      const byCatR={};ruptures.forEach(a=>{if(!byCatR[a.cat])byCatR[a.cat]=[];byCatR[a.cat].push(a)});
-      corps+=`\n⛔ RUPTURES DE STOCK (${ruptures.length} article${ruptures.length>1?'s':''})\n`;
-      Object.entries(byCatR).forEach(([cat,items])=>{
-        corps+=`\n  ${cat.toUpperCase()}\n`;
-        items.forEach(a=>{corps+=`    • ${a.ref} — ${a.nom}\n      Taille ${a.taille} | Stock: 0 | Seuil: ${a.seuil}\n`});
-      });
-    }
-
-    if(stockBas.length){
-      const byCatB={};stockBas.forEach(a=>{if(!byCatB[a.cat])byCatB[a.cat]=[];byCatB[a.cat].push(a)});
-      corps+=`\n⚠ STOCK BAS (${stockBas.length} article${stockBas.length>1?'s':''})\n`;
-      Object.entries(byCatB).forEach(([cat,items])=>{
-        corps+=`\n  ${cat.toUpperCase()}\n`;
-        items.forEach(a=>{corps+=`    • ${a.ref} — ${a.nom}\n      Taille ${a.taille} | Stock: ${a.qte} | Seuil: ${a.seuil}\n`});
-      });
-    }
-
-    corps+=`\nNombre d'articles EPI concernés : ${alertesEpi.length} (${ruptures.length} rupture${ruptures.length>1?'s':''}, ${stockBas.length} en stock bas)\n`;
-  }
-
-  // ── Section Papeterie ─────────────────────────────────────────────────────────
-  if(hasPap){
-    if(hasEpi) corps+='\n';
-    const papRuptures = alertesPap.filter(a=>getPapeterieStock(a.id).stock_cartons===0);
-    const papStockBas = alertesPap.filter(a=>getPapeterieStock(a.id).stock_cartons>0);
-    corps+=`PAPETERIE\n${'─'.repeat(52)}\n`;
-
-    if(papRuptures.length){
-      corps+=`\n⛔ RUPTURES DE STOCK (${papRuptures.length} article${papRuptures.length>1?'s':''})\n`;
-      papRuptures.forEach(a=>{
-        const s=getPapeterieStock(a.id);
-        corps+=`  • ${a.designation}\n    Stock: 0 carton | Seuil: ${s.seuil}\n`;
-      });
-    }
-
-    if(papStockBas.length){
-      corps+=`\n⚠ STOCK BAS (${papStockBas.length} article${papStockBas.length>1?'s':''})\n`;
-      papStockBas.forEach(a=>{
-        const s=getPapeterieStock(a.id);
-        corps+=`  • ${a.designation}\n    Stock: ${s.stock_cartons} carton${s.stock_cartons>1?'s':''} | Seuil: ${s.seuil}\n`;
-      });
-    }
-
-    corps+=`\nNombre d'articles papeterie concernés : ${alertesPap.length} (${papRuptures.length} rupture${papRuptures.length>1?'s':''}, ${papStockBas.length} en stock bas)\n`;
-  }
-
-  corps += `\n${'─'.repeat(52)}\nRécapitulatif généré le ${date}\n\n${sign}`;
-
-  document.getElementById('mail-body-preview').textContent=corps;
-  const ccParts=[cfg.cc,cfg.rg].filter(Boolean);
-  document.getElementById('mail-to-preview').innerHTML=`<strong>À :</strong> ${cfg.moi||'[Non configuré]'}${ccParts.length?' &nbsp;|&nbsp; <strong>Cc :</strong> '+ccParts.join(', '):''}`;
-  window._mailCorps=corps;
-  window._mailSujet=sujet;
-}
-
-function ouvrirMailAlerte(mode='tout'){
-  const cfg=loadConfig();
-  let alertesEpi=getAlertes();
-  const alertesPap=getPapeterieAlertes();
-  if(mode==='ruptures'){
-    alertesEpi=alertesEpi.filter(a=>a.qte===0);
-    if(!alertesEpi.length){showMsg('mail-msg','✓ Aucune rupture EPI en ce moment.','ok');return}
-  } else {
-    if(!alertesEpi.length&&!alertesPap.length){showMsg('mail-msg','✓ Aucune alerte EPI ni papeterie en ce moment.','ok');return}
-  }
-  buildMailPreview(alertesEpi, mode);
-  navigator.clipboard.writeText(window._mailCorps||'').catch(()=>{});
-  _openOutlook(cfg,window._mailSujet);
-  showMsg('mail-msg','✓ Texte copié — Outlook s\'ouvre, collez avec Ctrl+V.','ok');
-}
-function copierMailAlerte(mode='tout'){
-  let alertesEpi=getAlertes();
-  if(mode==='ruptures') alertesEpi=alertesEpi.filter(a=>a.qte===0);
-  buildMailPreview(alertesEpi, mode);
-  navigator.clipboard.writeText(window._mailCorps||'').then(()=>{showMsg('mail-msg','✓ Texte copié — collez avec Ctrl+V dans Outlook.','ok');setTimeout(()=>document.getElementById('mail-msg').innerHTML='',4000);});
-}
 function _openOutlook(cfg,sujet){
   const a=document.createElement('a');
   const cc=[cfg.cc,cfg.rg].filter(Boolean);
@@ -1394,6 +613,17 @@ function loadConfigIntoForm(){
 
 
 // ─── DASHBOARD ───────────────────────────────────────────────────────────────
+// Compteur cliquable vers la page Alertes. Tous sites confondus : le stock n'est pas
+// géré par site.
+function kpiAlertes(){
+  const n=compteurAlertes();
+  const s=x=>x>1?'s':'';
+  const detail=_erreursAlertes.length
+    ?'Chargement incomplet : ouvrez Alertes'
+    :`${n.ruptures} rupture${s(n.ruptures)} · ${n.stockBas} en stock bas`;
+  return `<a class="db-kpi db-kpi-lien" href="alertes.html" title="Ouvrir la page Alertes"><div class="db-kpi-icon">🔔</div><div class="db-kpi-val" style="color:${n.aTraiter||n.ruptures?'#c0392b':'#276749'}">${n.aTraiter}</div><div class="db-kpi-lbl">Alerte${s(n.aTraiter)} à traiter →</div><div class="db-kpi-sub">${detail}</div></a>`;
+}
+
 function renderDashboard() {
   const filterSite = document.getElementById('db-filter-site')?.value || '';
 
@@ -1448,19 +678,13 @@ function renderDashboard() {
     });
   });
 
-  // Articles en alerte
-  let alertesEPI = 0;
-  Object.entries(stockCache).forEach(([k,v])=>{
-    if ((v.seuil||0)>0 && (v.qte||0) <= (v.seuil||0)) alertesEPI++;
-  });
-
   document.getElementById('db-kpis').innerHTML = `
     <div class="db-kpi"><div class="db-kpi-icon">📱</div><div class="db-kpi-val">${totalTel}</div><div class="db-kpi-lbl">Téléphones</div><div class="db-kpi-sub" style="color:#0369a1">${attribTel} attribués · ${totalTel-attribTel} dispo</div></div>
     <div class="db-kpi"><div class="db-kpi-icon">📟</div><div class="db-kpi-val">${totalTab}</div><div class="db-kpi-lbl">Tablettes</div><div class="db-kpi-sub" style="color:#0369a1">${attribTab} attribuées · ${totalTab-attribTab} dispo</div></div>
     <div class="db-kpi"><div class="db-kpi-icon">🪪</div><div class="db-kpi-val">${totalBadge}</div><div class="db-kpi-lbl">Badges</div><div class="db-kpi-sub" style="color:#276749">${dispoBadge} disponibles</div></div>
     <div class="db-kpi"><div class="db-kpi-icon">💶</div><div class="db-kpi-val">${valeurStock.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})} €</div><div class="db-kpi-lbl">Valeur stock EPI</div></div>
     <div class="db-kpi"><div class="db-kpi-icon">📦</div><div class="db-kpi-val">${Object.values(stockCache).reduce((a,v)=>a+(v.qte||0),0)}</div><div class="db-kpi-lbl">Articles EPI en stock</div></div>
-    <div class="db-kpi"><div class="db-kpi-icon">⚠️</div><div class="db-kpi-val" style="color:#c0392b">${alertesEPI}</div><div class="db-kpi-lbl">Références EPI sous seuil</div></div>
+    ${kpiAlertes()}
     <div class="db-kpi"><div class="db-kpi-icon">📋</div><div class="db-kpi-val">${mouvs.length}</div><div class="db-kpi-lbl">Mouvements enregistrés</div></div>
   `;
 
@@ -1577,19 +801,6 @@ function renderDashboard() {
     (siteTop.length ? siteTop.map(([s,v])=>`<tr><td>${s}</td><td style="text-align:right;font-weight:600">${v}</td></tr>`).join('') :
     '<tr><td colspan="2" style="color:#888;font-style:italic">Aucune donnée</td></tr>') + '</tbody>';
 
-  // ── Tableau 3 : Articles EPI sous seuil ───────────────────────────────
-  const alertes = [];
-  CATALOGUE.filter(a=>!a.catalogOnly).forEach(a=>{
-    (a.tailles||['Unique']).forEach(t=>{
-      const s=stockCache[a.ref+'__'+t]||{};
-      if((s.seuil||0)>0&&(s.qte||0)<=(s.seuil||0)) alertes.push({nom:a.nom,taille:t,qte:s.qte||0,seuil:s.seuil||0});
-    });
-  });
-  alertes.sort((a,b)=>a.qte-b.qte);
-  document.getElementById('db-alertes-epi').innerHTML =
-    '<thead><tr><th>Article</th><th>Taille</th><th style="text-align:right">Qté</th></tr></thead><tbody>' +
-    (alertes.length ? alertes.slice(0,10).map(a=>`<tr><td>${a.nom.length>20?a.nom.slice(0,20)+'…':a.nom}</td><td>${a.taille}</td><td style="text-align:right;font-weight:600;color:${a.qte===0?'#c0392b':'#e67e22'}">${a.qte}</td></tr>`).join('') :
-    '<tr><td colspan="3" style="color:#276749;font-style:italic">✅ Aucune alerte</td></tr>') + '</tbody>';
 }
 
 
@@ -1617,22 +828,16 @@ async function initDashboard(){
       archivesOk = false;
       mouvementsCache = await readData('mouvements');
     }
-    await loadCollabs();
-    await loadAttentes();
-    const [tels,tabs,badges,stockObj,velos] = await Promise.all([
+    const [tels,tabs,badges,erreurs] = await Promise.all([
       readData('mob_telephones'), readData('mob_tablettes'), readData('mob_badges'),
-      readObj('stock'), readData('mob_velos').catch(()=>[])
+      chargerAlertes()
     ]);
-    mobCache = {tel:tels||[], tab:tabs||[], badge:badges||[], vae:velos||[]};
-    Object.entries(stockObj||{}).forEach(([k,v])=>{
-      stockCache[k] = {...v, id:k};
-    });
-    if(archivesOk) setSyncStatus('ok','Base synchronisée');
+    mobCache = {tel:tels||[], tab:tabs||[], badge:badges||[]};
+    _erreursAlertes = erreurs;
+    if(erreurs.length) setSyncStatus('error','Non chargé : '+erreurs.join(', ')+'. Rechargez la page');
+    else if(archivesOk) setSyncStatus('ok','Base synchronisée');
     else setSyncStatus('error','Archives illisibles : statistiques de mouvements incomplètes, rechargez la page');
-    renderAlertes();
-    // Onglet Dashboard ouvert pendant le chargement : il a été dessiné avec des données
-    // incomplètes (valeurs à 0), il faut le redessiner.
-    if(document.getElementById('local-tab-dashboard').style.display!=='none') switchLocalTab('dashboard');
+    renderDashboard();
   }catch(e){
     setSyncStatus('error','Erreur: '+e.message);
     console.error(e);
